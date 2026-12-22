@@ -50,3 +50,44 @@ const ANLEITUNGEN = {
     "Dein ursprüngliches Rezept bleibt dabei erhalten.",
   ],
 };
+
+// Erklärungen zu den übrigen Seiten. Das sind keine festen Schritte, sondern Hinweise.
+const ERKLAERUNGEN = {
+  start: [
+    "Das ist dein digitales Kochbuch. Alle Rezepte sind gleich aufgebaut und liegen nur auf deinem Gerät.",
+    "Tippe auf ein Rezept, um es zu öffnen.",
+    "„+ Neues Rezept“: ein Rezept aus einem Foto, von einer Website, aus einer Idee oder selbst geschrieben hinzufügen.",
+    "„Gemeinsame Rezepte“: fertige Rezepte ansehen und in dein Kochbuch übernehmen.",
+    "„Alle“, „Vegan“, „Vegetarisch“, „Glutenfrei“ und „Laktosefrei“ filtern deine Liste.",
+    "„Datensicherung“ (ganz unten): deine Rezepte als Datei aufbewahren, damit sie nicht verloren gehen.",
+    "Tipp fürs iPhone: Öffne die App in Safari, tippe auf das Teilen-Symbol und wähle „Zum Home-Bildschirm“. Lege deine Rezepte dann immer über dieses Symbol an.",
+  ],
+  neu: [
+    "Hier wählst du, woher dein neues Rezept kommt.",
+    "Foto: für Rezepte aus Kochbüchern, Zeitschriften oder von Zetteln.",
+    "Website: für ein Rezept, das du im Internet gefunden hast.",
+    "Idee: du sagst, worauf du Lust hast, und ChatGPT entwickelt ein Rezept.",
+    "Selbst schreiben: du tippst alles selbst ein, ganz ohne ChatGPT.",
+  ],
+  rezept: [
+    "Hier siehst du Zeit, Portionen, Zutaten und Zubereitung.",
+    "„KI ergänzt“ heißt: Diese Angabe stand nicht in der Vorlage, ChatGPT hat sie hinzugefügt oder geändert. Prüfe sie vor dem Kochen.",
+    "Ernährungsform: Haken setzen oder entfernen. Danach richtet sich der Filter auf der Startseite.",
+    "„Ernährungsform anpassen“: ChatGPT macht daraus zum Beispiel eine vegane Version. Dein Original bleibt erhalten.",
+    "„Eigenes Bild wählen“: ein Foto von deinem Gericht hinterlegen.",
+    "„Bild-Prompt kopieren“: in ChatGPT einfügen, das Bild erzeugen lassen, speichern und dann als eigenes Bild wählen.",
+    "„Rezept löschen“: entfernt das Rezept von deinem Gerät. Vorher wirst du noch einmal gefragt.",
+  ],
+  gemeinsam: [
+    "Diese Rezepte stehen allen zur Verfügung, die die App nutzen.",
+    "Tippe ein Rezept an, um es anzusehen.",
+    "„Zu meinem Kochbuch hinzufügen“ legt eine Kopie bei dir ab. Was du daran änderst, sieht niemand sonst.",
+    "Neue gemeinsame Rezepte erscheinen hier, wenn du die App neu öffnest.",
+  ],
+  sicherung: [
+    "Deine Rezepte liegen nur auf diesem Gerät. Gehen die App oder das Handy verloren, sind sie ohne Sicherung weg.",
+    "„Sicherung speichern“ schreibt alle Rezepte mit Bildern in eine Datei. Bewahre sie zum Beispiel in iCloud Drive auf.",
+    "„Sicherung laden“ holt fehlende Rezepte aus der Datei zurück. Vorhandene werden nicht überschrieben.",
+    "So kannst du Rezepte auch auf ein neues Handy mitnehmen.",
+  ],
+};

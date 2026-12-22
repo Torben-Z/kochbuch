@@ -372,14 +372,23 @@ function zeigeFormular() {
   ];
 }
 
-// Das Info-Fenster mit der Anleitung.
+// Das Info-Fenster: je nach Seite eine Anleitung oder eine Erklärung.
 const info = document.getElementById("info");
 const anleitung = document.getElementById("anleitung");
 
-info.addEventListener("click", () => {
+function infoText() {
   const [seite, wert] = location.hash.slice(1).split("/");
-  const schritte = ANLEITUNGEN[seite === "anpassen" ? seite : seite + "/" + wert];
-  document.getElementById("anleitungsschritte").replaceChildren(...schritte.map((s) => element("li", s)));
+  const schritte = ANLEITUNGEN[seite === "neu" ? seite + "/" + wert : seite];
+  if (schritte) return { ueberschrift: "So geht’s", punkte: schritte, klasse: "" };
+  return { ueberschrift: "Wofür ist das?", punkte: ERKLAERUNGEN[seite || "start"] || ERKLAERUNGEN.start, klasse: "hinweise" };
+}
+
+info.addEventListener("click", () => {
+  const { ueberschrift, punkte, klasse } = infoText();
+  const liste = document.getElementById("anleitungsschritte");
+  anleitung.querySelector("h2").textContent = ueberschrift;
+  liste.className = klasse;
+  liste.replaceChildren(...punkte.map((p) => element("li", p)));
   anleitung.showModal();
   anleitung.scrollTop = 0;
 });
@@ -443,7 +452,7 @@ async function anzeigen() {
   titel.textContent = ueberschrift;
   zurueck.hidden = ueberschrift === "Mein Kochbuch";
   anleitung.close();
-  info.hidden = !(seite === "anpassen" ? ueberschrift !== "Mein Kochbuch" : ANLEITUNGEN[seite + "/" + wert]);
+  info.hidden = false;
   inhalt.replaceChildren(...elemente);
   window.scrollTo(0, 0);
 }

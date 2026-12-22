@@ -215,3 +215,5 @@ dialog {
 dialog::backdrop { background: #0008; }
 dialog h2 { margin-top: 0; }
 dialog ol { padding-left: 22px; }
+
+dialog .hinweise { list-style: disc; }
