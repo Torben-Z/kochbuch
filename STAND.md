@@ -16,7 +16,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 ## Fertig
 - Startseite (Willkommen); die Rezeptliste liegt unter `#kochbuch`.
 - Rezeptliste mit Filtern, Rezeptansicht mit Markierung „KI ergänzt“, Platzhalter- oder eigenes Bild.
-- Weitere Filter (Nudeln, Kartoffeln, Reis, Suppe, Salat, Süßes) hinter dem Knopf „Filter“. Die KI ordnet zu; ohne Angabe erkennt `kategorienVon` in `ki.js` sie an Wörtern.
+- Weitere Filter hinter dem Knopf „Filter“ (Favoriten, Schnell, Saison, Mahlzeit, Gericht und Zutaten), mehrere gleichzeitig. Definiert in `kategorien.js`: Die KI ordnet einen Teil zu, den Rest erkennt die App an Wörtern und Zeit.
 - Neues Rezept: Foto, Website-Link, Idee, selbst schreiben. Vorschau vor dem Speichern.
 - Rezept per KI an eine Ernährungsform anpassen (wird als neues Rezept gespeichert), löschen.
 - Gemeinsame Rezepte auswählen (`start: true` = schon beim ersten Öffnen im Kochbuch).
@@ -37,6 +37,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 | `index.html` | Gerüst, Info-Fenster, Versionsnummern `?v=` |
 | `app.js` | alle Seiten; Navigation über den Teil hinter `#` |
 | `ki.js` | Prompts, Ernährungsformen, Einlesen der KI-Antwort |
+| `kategorien.js` | Filter hinter dem Knopf „Filter“ |
 | `speicher.js` | IndexedDB |
 | `sicherung.js` | Sichern und Wiederherstellen |
 | `anleitung.js` | Texte der ⓘ-Fenster |

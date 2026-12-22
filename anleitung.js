@@ -68,7 +68,8 @@ const ERKLAERUNGEN = {
     "Tippe auf ein Rezept, um es zu öffnen.",
     "„+ Neues Rezept“ fügt ein weiteres hinzu.",
     "„Alle“, „Vegan“, „Vegetarisch“, „Glutenfrei“ und „Laktosefrei“ filtern deine Liste.",
-    "Unter „Filter“ findest du weitere, zum Beispiel Nudeln oder Suppe. Nochmal antippen wählt den Filter wieder ab.",
+    "Unter „Filter“ findest du weitere, zum Beispiel „Schnell“, „Frühstück“ oder „Nudeln“. Du kannst mehrere wählen, nochmal antippen wählt einen wieder ab.",
+    "„Saison“ zeigt Rezepte mit Obst oder Gemüse, das gerade Saison hat.",
     "Die Zuordnung passiert automatisch und kann sich gelegentlich irren.",
   ],
   neu: [
@@ -83,6 +84,7 @@ const ERKLAERUNGEN = {
     "„KI ergänzt“ heißt: Diese Angabe stand nicht in der Vorlage, die KI hat sie hinzugefügt oder geändert. Prüfe sie vor dem Kochen.",
     "Ernährungsform: Haken setzen oder entfernen. Danach richtet sich der Filter auf der Startseite.",
     "„Ernährungsform anpassen“: Die KI macht daraus zum Beispiel eine vegane Version. Dein Original bleibt erhalten.",
+    "„Als Favorit merken“: Danach findest du das Rezept unter „Filter“ bei den Favoriten.",
     "„Eigenes Bild wählen“: ein Foto von deinem Gericht hinterlegen.",
     "„Bild-Prompt kopieren“: in ChatGPT oder Gemini einfügen (Claude erzeugt keine Fotos), das Bild erzeugen lassen, speichern und dann als eigenes Bild wählen.",
     "„Rezept löschen“: entfernt das Rezept von deinem Gerät. Vorher wirst du noch einmal gefragt.",

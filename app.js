@@ -166,7 +166,7 @@ async function speichernUndOeffnen(rezept) {
 
 // Merkt sich die gewählten Filter, solange die App offen ist.
 let filter = "";
-let kategorie = "";
+const gewaehlt = new Set(); // die weiteren Filter, mehrere gleichzeitig möglich
 let filterOffen = false;
 
 // Ein runder Filterknopf, der zeigt, ob er ausgewählt ist.
@@ -183,30 +183,37 @@ async function zeigeListe() {
   const filterleiste = element("div", "", "filterleiste");
   for (const [form, name] of [["", "Alle"], ...Object.entries(FORMEN)]) {
     // "Alle" hebt auch die weiteren Filter auf.
-    const aktiv = form === filter && (form !== "" || !kategorie);
+    const aktiv = form === filter && (form !== "" || !gewaehlt.size);
     filterleiste.append(chip(name, aktiv, () => {
       filter = form;
-      if (!form) kategorie = "";
+      if (!form) gewaehlt.clear();
       anzeigen();
     }));
   }
 
   // Die weiteren Filter liegen hinter einem Knopf, damit die Seite übersichtlich bleibt.
-  const weitere = element("div", "", "filterleiste weitere");
+  const weitere = element("div", "", "weitere");
   weitere.hidden = !filterOffen;
-  for (const [schluessel, { name }] of Object.entries(KATEGORIEN)) {
-    weitere.append(chip(name, schluessel === kategorie, () => {
+  const gruppen = {};
+  for (const [schluessel, { name, gruppe }] of Object.entries(KATEGORIEN)) {
+    if (!gruppen[gruppe]) {
+      gruppen[gruppe] = element("div", "", "filterleiste");
+      weitere.append(element("small", gruppe), gruppen[gruppe]);
+    }
+    gruppen[gruppe].append(chip(name, gewaehlt.has(schluessel), () => {
       // Nochmal antippen wählt den Filter wieder ab.
-      kategorie = schluessel === kategorie ? "" : schluessel;
-      anzeigen();
+      if (!gewaehlt.delete(schluessel)) gewaehlt.add(schluessel);
+      anzeigen(true);
     }));
   }
-  const beschriftung = kategorie ? "Filter: " + KATEGORIEN[kategorie].name : "Filter";
+  let beschriftung = "Filter";
+  if (gewaehlt.size === 1) beschriftung += ": " + KATEGORIEN[[...gewaehlt][0]].name;
+  if (gewaehlt.size > 1) beschriftung += ` (${gewaehlt.size})`;
   const mehr = knopf("", () => {
     filterOffen = !filterOffen;
     weitere.hidden = !filterOffen;
     zeigePfeil();
-  }, kategorie ? "chip aktiv" : "chip");
+  }, gewaehlt.size ? "chip aktiv" : "chip");
   const zeigePfeil = () => {
     mehr.textContent = beschriftung + (filterOffen ? " ▴" : " ▾");
     mehr.setAttribute("aria-expanded", filterOffen);
@@ -214,9 +221,11 @@ async function zeigeListe() {
   zeigePfeil();
   filterleiste.append(mehr);
 
-  const passende = rezepte.filter(
-    (r) => (!filter || r.formen?.includes(filter)) && (!kategorie || kategorienVon(r).includes(kategorie))
-  );
+  const passende = rezepte.filter((r) => {
+    if (filter && !r.formen?.includes(filter)) return false;
+    const treffer = kategorienVon(r);
+    return [...gewaehlt].every((k) => treffer.includes(k));
+  });
 
   const hinweise = element("div");
   if (filter === "glutenfrei" || filter === "laktosefrei") hinweise.append(element("p", WARNUNG, "warnung"));
@@ -226,7 +235,7 @@ async function zeigeListe() {
   for (const rezept of passende) {
     const text = element("span");
     text.append(
-      element("strong", rezept.titel),
+      element("strong", (rezept.favorit ? "⭐ " : "") + rezept.titel),
       element("small", [rezept.zeit.text, rezept.portionen.text].filter(Boolean).join(" · "))
     );
     const link = element("a");
@@ -270,8 +279,25 @@ async function zeigeRezept(id) {
     }
   });
 
+  const stern = knopf("", async () => {
+    rezept.favorit = !rezept.favorit;
+    zeigeStern();
+    try {
+      await speichereRezept(rezept);
+    } catch {
+      alert("Speichern hat nicht geklappt. Eventuell ist der Speicher voll.");
+    }
+  }, "chip");
+  const zeigeStern = () => {
+    stern.textContent = rezept.favorit ? "⭐ Favorit" : "☆ Als Favorit merken";
+    stern.classList.toggle("aktiv", !!rezept.favorit);
+    stern.setAttribute("aria-pressed", !!rezept.favorit);
+  };
+  zeigeStern();
+
   return [
     rezept.titel,
+    stern,
     rezeptAnsicht(rezept),
     element("h2", "Ernährungsform"),
     wahl.gruppe,
@@ -505,7 +531,8 @@ function zurueckZiel(seite, wert) {
 }
 
 // Der Teil hinter "#" in der Adresse bestimmt, was angezeigt wird.
-async function anzeigen() {
+async function anzeigen(bleiben) {
+  const hoehe = window.scrollY;
   const [seite, wert] = location.hash.slice(1).split("/");
   let teile;
   if (seite === "rezept") teile = await zeigeRezept(wert);
@@ -531,7 +558,7 @@ async function anzeigen() {
   anleitung.close();
   info.hidden = false;
   inhalt.replaceChildren(...elemente);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, bleiben === true ? hoehe : 0);
 }
 
 window.addEventListener("hashchange", anzeigen);

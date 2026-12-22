@@ -156,7 +156,8 @@ input, textarea {
 }
 
 .chip.aktiv { background: var(--akzent); color: #fff; }
-.weitere { padding: 12px; border-radius: 14px; background: var(--karte); }
+.weitere { margin: 12px 0; padding: 12px; border-radius: 14px; background: var(--karte); }
+.weitere .filterleiste { margin: 6px 0 14px; }
 
 .marke {
   display: inline-block;

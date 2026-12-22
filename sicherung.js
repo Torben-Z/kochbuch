@@ -18,6 +18,7 @@ function leseSicherung(text) {
       symbol: String(r?.symbol ?? ""),
       formen: alsFormen(r?.formen),
       kategorien: alsKategorien(r?.kategorien),
+      favorit: r?.favorit === true,
       portionen: alsEintrag(r?.portionen),
       zeit: alsEintrag(r?.zeit),
       zutaten: alsListe(r?.zutaten),
