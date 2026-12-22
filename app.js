@@ -271,6 +271,7 @@ function zeigeKiWeg(art, original) {
   let zielform;
   if (original) {
     zielform = element("select");
+    // Auch hier steht Vegan als Erstes und ist damit vorausgewählt.
     for (const [form, name] of Object.entries(FORMEN)) zielform.add(new Option(name, form));
     const rahmen = element("label", `"${original.titel}" soll werden:`);
     rahmen.append(zielform);
@@ -278,7 +279,8 @@ function zeigeKiWeg(art, original) {
   }
 
   // Knöpfe für die Ernährungsform, die in den Prompt übernommen wird.
-  const wunsch = new Set();
+  // Vegan ist der Standard und lässt sich durch Antippen abwählen.
+  const wunsch = new Set(["vegan"]);
   if (!original) {
     const leiste = element("div", "", "filterleiste");
     const hinweis = element("p", WARNUNG, "warnung");
@@ -290,11 +292,11 @@ function zeigeKiWeg(art, original) {
         taste.classList.toggle("aktiv", an);
         taste.setAttribute("aria-pressed", an);
         hinweis.hidden = !wunsch.has("glutenfrei") && !wunsch.has("laktosefrei");
-      }, "chip");
-      taste.setAttribute("aria-pressed", "false");
+      }, wunsch.has(form) ? "chip aktiv" : "chip");
+      taste.setAttribute("aria-pressed", wunsch.has(form));
       leiste.append(taste);
     }
-    eingabe.append(element("h2", "Ernährungsform (optional)"), leiste, hinweis);
+    eingabe.append(element("h2", "Ernährungsform"), leiste, hinweis);
   }
 
   const antwort = feld("Antwort von ChatGPT", 6, "Hier die komplette Antwort einfügen");
