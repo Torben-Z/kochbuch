@@ -1,0 +1,4 @@
+# Diese Dateien bleiben auf dem PC und werden nie hochgeladen.
+.claude/
+CLAUDE.md
+.env

@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light dark;
+  --hintergrund: #faf7f2;
+  --karte: #ffffff;
+  --text: #2b2521;
+  --akzent: #b4532a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #1b1816;
+    --karte: #2a2522;
+    --text: #f2ece6;
+    --akzent: #e8895c;
+  }
+}
+
+body {
+  margin: 0 auto;
+  max-width: 600px;
+  /* Abstand zur Dynamic Island und zum unteren Balken des iPhones */
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  background: var(--hintergrund);
+  color: var(--text);
+  font: 17px/1.5 -apple-system, system-ui, sans-serif;
+}
+
+a { color: var(--akzent); }
+
+#zurueck {
+  display: inline-block;
+  padding: 10px 0;
+  text-decoration: none;
+}
+
+/* Ohne diese Zeile wäre der Link trotz "hidden" sichtbar. */
+#zurueck[hidden] { display: none; }
+
+h1 { margin: 8px 0 16px; }
+h2 { margin-top: 28px; color: var(--akzent); }
+li { margin-bottom: 8px; }
+
+.rezeptliste {
+  list-style: none;
+  padding: 0;
+}
+
+.rezeptliste a {
+  display: block;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--karte);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rezeptliste small {
+  display: block;
+  opacity: 0.7;
+}
+
+.eckdaten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.ki {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid var(--akzent);
+  border-radius: 8px;
+  color: var(--akzent);
+  font-size: 12px;
+}
