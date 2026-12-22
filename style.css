@@ -186,3 +186,32 @@ select {
   color: var(--text);
   font: 17px/1.4 -apple-system, system-ui, sans-serif;
 }
+
+.kopfzeile { display: flex; align-items: center; gap: 12px; }
+
+#info {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--akzent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--akzent);
+  font: italic 700 18px/1 Georgia, serif;
+  cursor: pointer;
+}
+
+dialog {
+  box-sizing: border-box;
+  width: min(92vw, 520px);
+  max-height: 85vh;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--karte);
+  color: var(--text);
+}
+
+dialog::backdrop { background: #0008; }
+dialog h2 { margin-top: 0; }
+dialog ol { padding-left: 22px; }

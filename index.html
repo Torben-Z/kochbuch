@@ -7,18 +7,28 @@
   <meta name="apple-mobile-web-app-title" content="Kochbuch">
   <title>Mein Kochbuch</title>
   <link rel="apple-touch-icon" href="symbol.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header>
     <a id="zurueck" href="#" hidden>‹ Alle Rezepte</a>
-    <h1 id="titel">Mein Kochbuch</h1>
+    <div class="kopfzeile">
+      <h1 id="titel">Mein Kochbuch</h1>
+      <button id="info" type="button" aria-label="Anleitung anzeigen" hidden>i</button>
+    </div>
   </header>
   <main id="inhalt"></main>
 
-  <script src="rezepte.js"></script>
-  <script src="speicher.js"></script>
-  <script src="ki.js"></script>
-  <script src="app.js"></script>
+  <dialog id="anleitung">
+    <h2>So geht’s</h2>
+    <ol id="anleitungsschritte"></ol>
+    <form method="dialog"><button class="knopf">Verstanden</button></form>
+  </dialog>
+
+  <script src="rezepte.js?v=2"></script>
+  <script src="speicher.js?v=2"></script>
+  <script src="ki.js?v=2"></script>
+  <script src="anleitung.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

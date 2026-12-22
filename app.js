@@ -372,6 +372,18 @@ function zeigeFormular() {
   ];
 }
 
+// Das Info-Fenster mit der Anleitung.
+const info = document.getElementById("info");
+const anleitung = document.getElementById("anleitung");
+
+info.addEventListener("click", () => {
+  const [seite, wert] = location.hash.slice(1).split("/");
+  const schritte = ANLEITUNGEN[seite === "anpassen" ? seite : seite + "/" + wert];
+  document.getElementById("anleitungsschritte").replaceChildren(...schritte.map((s) => element("li", s)));
+  anleitung.showModal();
+  anleitung.scrollTop = 0;
+});
+
 // Der Teil hinter "#" in der Adresse bestimmt, was angezeigt wird.
 async function anzeigen() {
   const [seite, wert] = location.hash.slice(1).split("/");
@@ -389,6 +401,8 @@ async function anzeigen() {
   const [ueberschrift, ...elemente] = teile;
   titel.textContent = ueberschrift;
   zurueck.hidden = ueberschrift === "Mein Kochbuch";
+  anleitung.close();
+  info.hidden = !(seite === "anpassen" ? ueberschrift !== "Mein Kochbuch" : ANLEITUNGEN[seite + "/" + wert]);
   inhalt.replaceChildren(...elemente);
   window.scrollTo(0, 0);
 }
