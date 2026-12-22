@@ -19,11 +19,14 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 - Neues Rezept: Foto, Website-Link, Idee, selbst schreiben. Vorschau vor dem Speichern.
 - Rezept per KI an eine Ernährungsform anpassen (wird als neues Rezept gespeichert), löschen.
 - Gemeinsame Rezepte auswählen (`start: true` = schon beim ersten Öffnen im Kochbuch).
-- Datensicherung speichern und laden.
+- Datensicherung: herunterladen, am Handy auch teilen, und wieder laden (Dateiauswahl bewusst ohne `accept`, wegen Android).
+- Als App installierbar (Manifest, Symbole); Erklärtexte für iPhone und Android.
+- Ernährungsform-Haken in der Rezeptansicht tauschen nur die Anzeige aus, ohne die Seite neu aufzubauen.
 - ⓘ-Erklärung auf jeder Seite.
 
 ## Offen
-- Test auf einem echten iPhone und Android-Gerät (Home-Bildschirm, Einfügen, Teilen-Menü der Sicherung).
+- Der Nutzer bzw. die Freunde testen unter Android: Die zuletzt geänderte Sicherung (Download und Laden) ist dort noch nicht bestätigt.
+- Auf einem echten iPhone noch nicht getestet (Home-Bildschirm, Einfügen, Sicherung).
 - Ideen, noch nicht beauftragt: Rezept bearbeiten, Suche, Kategorien, offline nutzen (Service Worker), „Rezept teilen“.
 - Geänderte gemeinsame Rezepte aktualisieren bereits übernommene Kopien nicht.
 
@@ -48,3 +51,9 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 - `index.html` im Browser öffnen. Handy-Ansicht in Edge: F12, dann Strg+Umschalt+M, 393 × 852.
 - Es gibt keine Tests im Repository. Bisher wurde mit einem temporären Skript über das ferngesteuerte Edge geprüft.
 - Eingegebene Texte immer mit `textContent` einfügen, nie als HTML.
+
+## Stolpersteine aus der bisherigen Arbeit
+- Eigene `display`-Regeln überschreiben `hidden`; dafür steht `[hidden] { display: none !important; }` in `style.css`.
+- Python ist nicht nutzbar. Größere Ersetzungen mit `sed`/`head` danach immer mit `git diff` prüfen: Zweimal ging dabei Code verloren oder wurde verdoppelt.
+- Nach dem Hochladen dauert es einige Minuten, bis GitHub Pages die neue Version ausliefert. Am PC mit Strg+F5 neu laden.
+- Jedes Gerät und jeder Browser speichert seine Rezepte getrennt.
