@@ -198,18 +198,19 @@ function zeigeKiWeg(art) {
     idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Füge den Prompt in ChatGPT ein." },
   };
   const weg = wege[art];
-  const teile = [weg.name];
+  // Der Eingabebereich wird ausgeblendet, sobald die Vorschau erscheint.
+  const eingabe = element("div");
 
   let angabeFeld;
   if (weg.frage) {
     angabeFeld = feld(weg.frage, art === "idee" ? 3 : 1, weg.beispiel);
-    teile.push(angabeFeld.rahmen);
+    eingabe.append(angabeFeld.rahmen);
   }
 
   const antwort = feld("Antwort von ChatGPT", 6, "Hier die komplette Antwort einfügen");
   const vorschau = element("div");
 
-  teile.push(
+  eingabe.append(
     element("h2", "1. Prompt kopieren"),
     kopierKnopf("Prompt kopieren", () => {
       const wert = angabeFeld ? angabeFeld.eingabe.value.trim() : "";
@@ -229,17 +230,22 @@ function zeigeKiWeg(art) {
         vorschau.replaceChildren(
           element("h2", "Vorschau: " + rezept.titel),
           rezeptAnsicht(rezept),
-          knopf("Speichern", () => speichernUndOeffnen(rezept))
+          knopf("Speichern", () => speichernUndOeffnen(rezept)),
+          knopf("Zurück zur Eingabe", () => {
+            vorschau.replaceChildren();
+            eingabe.hidden = false;
+          }, "knopf leise")
         );
+        eingabe.hidden = true;
+        window.scrollTo(0, 0);
       } catch (fehler) {
         vorschau.replaceChildren(element("p", fehler.message, "fehler"));
+        // Die Fehlermeldung liegt oft unterhalb des Bildschirms.
+        vorschau.scrollIntoView({ behavior: "smooth" });
       }
-      // Zur Vorschau oder Fehlermeldung springen, sie liegt oft unterhalb des Bildschirms.
-      vorschau.scrollIntoView({ behavior: "smooth" });
-    }),
-    vorschau
+    })
   );
-  return teile;
+  return [weg.name, eingabe, vorschau];
 }
 
 function zeigeFormular() {
