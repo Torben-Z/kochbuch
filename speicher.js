@@ -6,8 +6,8 @@ function oeffneDatenbank() {
     const anfrage = indexedDB.open("kochbuch", 1);
     anfrage.onupgradeneeded = () => {
       const lager = anfrage.result.createObjectStore("rezepte", { keyPath: "id" });
-      // Beim allerersten Start kommen die Beispielrezepte hinein.
-      for (const rezept of BEISPIELREZEPTE) lager.put(rezept);
+      // Beim allerersten Start kommen die Start-Rezepte hinein.
+      for (const rezept of BEISPIELREZEPTE.filter((r) => r.start)) lager.put(rezept);
     };
     anfrage.onsuccess = () => fertig(anfrage.result);
     anfrage.onerror = () => fehler(anfrage.error);

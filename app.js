@@ -191,7 +191,7 @@ async function zeigeListe() {
     punkt.append(link);
     liste.append(punkt);
   }
-  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), filterleiste, hinweise, liste];
+  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"), filterleiste, hinweise, liste];
 }
 
 async function zeigeRezept(id) {
@@ -384,11 +384,51 @@ info.addEventListener("click", () => {
   anleitung.scrollTop = 0;
 });
 
+// Die Auswahl der gemeinsamen Rezepte, die mit der App ausgeliefert werden.
+async function zeigeGemeinsame() {
+  const vorhanden = new Set((await alleRezepte()).map((r) => r.id));
+  const liste = element("ul", "", "rezeptliste");
+  for (const rezept of [...BEISPIELREZEPTE].sort((a, b) => a.titel.localeCompare(b.titel, "de"))) {
+    const text = element("span");
+    text.append(
+      element("strong", rezept.titel),
+      element("small", vorhanden.has(rezept.id) ? "✓ In deinem Kochbuch" : "Antippen zum Ansehen")
+    );
+    const link = element("a");
+    link.href = "#gemeinsam/" + rezept.id;
+    link.append(bild(rezept, "kleinbild"), text);
+    const punkt = element("li");
+    punkt.append(link);
+    liste.append(punkt);
+  }
+  return ["Gemeinsame Rezepte", liste];
+}
+
+// Ein gemeinsames Rezept ansehen und ins eigene Kochbuch übernehmen.
+async function zeigeGemeinsames(rezept) {
+  const aktion = (await holeRezept(rezept.id))
+    ? knopfLink("✓ Schon in deinem Kochbuch – öffnen", "#rezept/" + rezept.id)
+    : knopf("Zu meinem Kochbuch hinzufügen", async () => {
+        try {
+          await speichereRezept(rezept);
+        } catch {
+          alert("Speichern hat nicht geklappt. Eventuell ist der Speicher voll.");
+          return;
+        }
+        location.hash = "#rezept/" + rezept.id;
+      });
+  return [rezept.titel, aktion, rezeptAnsicht(rezept)];
+}
+
 // Der Teil hinter "#" in der Adresse bestimmt, was angezeigt wird.
 async function anzeigen() {
   const [seite, wert] = location.hash.slice(1).split("/");
   let teile;
   if (seite === "rezept") teile = await zeigeRezept(wert);
+  else if (seite === "gemeinsam") {
+    const rezept = BEISPIELREZEPTE.find((r) => r.id === wert);
+    teile = rezept ? await zeigeGemeinsames(rezept) : await zeigeGemeinsame();
+  }
   else if (seite === "anpassen") {
     const original = await holeRezept(wert);
     teile = original ? zeigeKiWeg("anpassen", original) : await zeigeListe();

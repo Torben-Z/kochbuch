@@ -1,10 +1,12 @@
-// Beispielrezepte. So ist jedes Rezept aufgebaut.
+// Gemeinsame Rezepte, die alle über die App auswählen können. So ist jedes Rezept aufgebaut.
+// "start: true" heißt: Es liegt beim ersten Öffnen schon im Kochbuch.
 // "ki: true" heißt: Diese Angabe hat die KI ergänzt.
 const BEISPIELREZEPTE = [
   {
     id: "vegane-pfannkuchen",
     titel: "Vegane Pfannkuchen",
     symbol: "🥞",
+    start: true,
     formen: ["vegan", "vegetarisch", "laktosefrei"],
     portionen: { text: "4 Portionen" },
     zeit: { text: "30 Minuten" },
@@ -27,6 +29,7 @@ const BEISPIELREZEPTE = [
     id: "tomatensuppe",
     titel: "Tomatensuppe",
     symbol: "🍅",
+    start: true,
     formen: ["vegan", "vegetarisch", "laktosefrei"],
     portionen: { text: "2 Portionen" },
     zeit: { text: "25 Minuten" },
@@ -47,6 +50,7 @@ const BEISPIELREZEPTE = [
     id: "kichererbsen-curry",
     titel: "Kichererbsen-Curry",
     symbol: "🍛",
+    start: true,
     formen: ["vegan", "vegetarisch", "laktosefrei"],
     portionen: { text: "3 Portionen" },
     zeit: { text: "30 Minuten" },
