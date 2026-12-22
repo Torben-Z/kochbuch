@@ -98,7 +98,16 @@ function formenWahl(gewaehlt, beiAenderung) {
     kasten.type = "checkbox";
     kasten.value = form;
     kasten.checked = gewaehlt.includes(form);
-    if (beiAenderung) kasten.addEventListener("change", beiAenderung);
+    kasten.addEventListener("change", () => {
+      // Ohne "vegetarisch" oder "laktosefrei" kann es auch nicht vegan sein.
+      if (!kasten.checked && (form === "vegetarisch" || form === "laktosefrei")) {
+        gruppe.querySelector('input[value="vegan"]').checked = false;
+      }
+      // Was sich von selbst ergibt, sofort mit anhaken.
+      const formen = holeFormen();
+      gruppe.querySelectorAll("input").forEach((k) => (k.checked = formen.includes(k.value)));
+      beiAenderung?.();
+    });
     const rahmen = element("label", "", "haken");
     rahmen.append(kasten, name);
     gruppe.append(rahmen);
@@ -109,7 +118,7 @@ function formenWahl(gewaehlt, beiAenderung) {
 
 // Zeigt die Ernährungsformen eines Rezepts, bei Gluten und Laktose mit Warnung.
 function formenAnzeige(formen = []) {
-  const anzeige = element("div");
+  const anzeige = element("div", "", "formenanzeige");
   const marken = element("p");
   marken.append(...formen.flatMap((f) => [element("span", FORMEN[f], "marke"), " "]));
   anzeige.append(marken);
@@ -216,10 +225,13 @@ async function zeigeRezept(id) {
   // Kennzeichnung nachtragen oder korrigieren.
   const wahl = formenWahl(rezept.formen || [], async () => {
     rezept.formen = wahl.holeFormen();
-    await speichereRezept(rezept);
-    const stelle = window.scrollY;
-    await anzeigen();
-    window.scrollTo(0, stelle);
+    // Nur die Anzeige austauschen, nicht die ganze Seite neu aufbauen.
+    inhalt.querySelector(".formenanzeige").replaceWith(formenAnzeige(rezept.formen));
+    try {
+      await speichereRezept(rezept);
+    } catch {
+      alert("Speichern hat nicht geklappt. Eventuell ist der Speicher voll.");
+    }
   });
 
   return [
