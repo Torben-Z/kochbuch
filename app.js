@@ -61,7 +61,7 @@ function kopierKnopf(beschriftung, holeText) {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      meldung.replaceChildren("Kopiert. Jetzt in ChatGPT einfügen.");
+      meldung.replaceChildren("✓ Kopiert. Weiter mit ChatGPT.");
     } catch {
       const kasten = element("textarea");
       kasten.rows = 6;
@@ -253,10 +253,10 @@ function zeigeAuswahl() {
 // Die KI-Wege: Prompt kopieren, Antwort einfügen, Vorschau, speichern.
 function zeigeKiWeg(art, original) {
   const wege = {
-    foto: { name: "Aus einem Foto", hinweis: "Hänge in ChatGPT das Foto an und füge den Prompt dazu ein." },
-    link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Füge den Prompt in ChatGPT ein." },
-    idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Füge den Prompt in ChatGPT ein." },
-    anpassen: { name: "Rezept anpassen", hinweis: "Füge den Prompt in ChatGPT ein." },
+    foto: { name: "Aus einem Foto", hinweis: "Öffne ChatGPT, tippe auf das „+“ und wähle dein Rezeptfoto aus. Tippe dann lange ins Textfeld, wähle „Einfügen“ und schicke alles ab." },
+    link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    anpassen: { name: "Rezept anpassen", hinweis: "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
   };
   const weg = wege[art];
   // Der Eingabebereich wird ausgeblendet, sobald die Vorschau erscheint.
@@ -303,8 +303,9 @@ function zeigeKiWeg(art, original) {
   const vorschau = element("div");
 
   eingabe.append(
-    element("h2", "1. Prompt kopieren"),
-    kopierKnopf("Prompt kopieren", () => {
+    element("h2", "1. Prompt erstellen"),
+    element("p", "Tippe auf den Knopf. Er erstellt die Anweisung für ChatGPT (den „Prompt“) und kopiert sie automatisch."),
+    kopierKnopf("Prompt erstellen", () => {
       const wert = angabeFeld ? angabeFeld.eingabe.value.trim() : "";
       if (angabeFeld && !wert) {
         alert("Bitte zuerst das Feld oben ausfüllen.");
@@ -314,8 +315,10 @@ function zeigeKiWeg(art, original) {
       return ernaehrungsWunsch([...wunsch]) + PROMPTS[art](wert);
     }),
     element("h2", "2. In ChatGPT"),
-    element("p", weg.hinweis + " Kopiere dann die ganze Antwort."),
+    element("p", weg.hinweis),
+    element("p", "Warte auf die Antwort und tippe dann am grauen Kasten auf „Kopieren“."),
     element("h2", "3. Antwort einfügen"),
+    element("p", "Komm hierher zurück, tippe lange in das Feld, wähle „Einfügen“ und dann „Vorschau anzeigen“."),
     antwort.rahmen,
     knopf("Vorschau anzeigen", () => {
       try {
