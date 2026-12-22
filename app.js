@@ -234,6 +234,8 @@ function zeigeKiWeg(art) {
       } catch (fehler) {
         vorschau.replaceChildren(element("p", fehler.message, "fehler"));
       }
+      // Zur Vorschau oder Fehlermeldung springen, sie liegt oft unterhalb des Bildschirms.
+      vorschau.scrollIntoView({ behavior: "smooth" });
     }),
     vorschau
   );
