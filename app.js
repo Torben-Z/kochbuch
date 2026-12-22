@@ -1,4 +1,4 @@
-// Zeigt entweder die Rezeptliste oder ein einzelnes Rezept an.
+// Zeigt die Seiten der App an: Liste, Rezept und "Neues Rezept".
 const inhalt = document.getElementById("inhalt");
 const titel = document.getElementById("titel");
 const zurueck = document.getElementById("zurueck");
@@ -12,6 +12,29 @@ function element(tag, text, klasse) {
   return el;
 }
 
+function knopf(text, beiKlick, klasse = "knopf") {
+  const el = element("button", text, klasse);
+  el.type = "button";
+  el.addEventListener("click", beiKlick);
+  return el;
+}
+
+function knopfLink(text, ziel) {
+  const el = element("a", text, "knopf");
+  el.href = ziel;
+  return el;
+}
+
+// Ein Eingabefeld mit Beschriftung. zeilen = 1 ergibt ein einzeiliges Feld.
+function feld(beschriftung, zeilen = 1, platzhalter = "") {
+  const eingabe = element(zeilen > 1 ? "textarea" : "input");
+  if (zeilen > 1) eingabe.rows = zeilen;
+  eingabe.placeholder = platzhalter;
+  const rahmen = element("label", beschriftung);
+  rahmen.append(eingabe);
+  return { rahmen, eingabe };
+}
+
 // Eine Angabe, bei Bedarf mit dem Hinweis "KI ergänzt".
 function angabe(tag, eintrag) {
   const el = element(tag, eintrag.text);
@@ -19,32 +42,58 @@ function angabe(tag, eintrag) {
   return el;
 }
 
-function zeigeListe() {
-  titel.textContent = "Mein Kochbuch";
-  zurueck.hidden = true;
-
-  const liste = element("ul", "", "rezeptliste");
-  for (const rezept of BEISPIELREZEPTE) {
-    const link = element("a");
-    link.href = "#" + rezept.id;
-    link.append(
-      element("strong", rezept.titel),
-      element("small", rezept.zeit.text + " · " + rezept.portionen.text)
-    );
-    const punkt = element("li");
-    punkt.append(link);
-    liste.append(punkt);
+// Das Bild eines Rezepts. Ohne eigenes Foto erscheint ein Essenssymbol.
+function bild(rezept, klasse) {
+  if (rezept.bild) {
+    const foto = element("img", "", klasse);
+    foto.src = rezept.bild;
+    foto.alt = rezept.titel;
+    return foto;
   }
-  inhalt.replaceChildren(liste);
+  return element("div", rezept.symbol || "🍽️", klasse + " platzhalter");
 }
 
-// Das einheitliche Layout für jedes Rezept.
-function zeigeRezept(rezept) {
-  titel.textContent = rezept.titel;
-  zurueck.hidden = false;
+// Kopiert den Text. Klappt das nicht, wird er zum Kopieren von Hand angezeigt.
+function kopierKnopf(beschriftung, holeText) {
+  const meldung = element("div", "", "meldung");
+  const taste = knopf(beschriftung, async () => {
+    const text = holeText();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      meldung.replaceChildren("Kopiert. Jetzt in ChatGPT einfügen.");
+    } catch {
+      const kasten = element("textarea");
+      kasten.rows = 6;
+      kasten.value = text;
+      meldung.replaceChildren("Bitte von Hand kopieren:", kasten);
+      kasten.select();
+    }
+  });
+  const gruppe = element("div");
+  gruppe.append(taste, meldung);
+  return gruppe;
+}
 
+// Verkleinert ein gewähltes Foto, damit es wenig Speicher braucht.
+async function verkleinere(datei) {
+  const adresse = URL.createObjectURL(datei);
+  const original = new Image();
+  original.src = adresse;
+  await original.decode();
+  const faktor = Math.min(1, 1000 / Math.max(original.width, original.height));
+  const flaeche = document.createElement("canvas");
+  flaeche.width = Math.round(original.width * faktor);
+  flaeche.height = Math.round(original.height * faktor);
+  flaeche.getContext("2d").drawImage(original, 0, 0, flaeche.width, flaeche.height);
+  URL.revokeObjectURL(adresse);
+  return flaeche.toDataURL("image/jpeg", 0.8);
+}
+
+// Das einheitliche Layout für jedes Rezept (auch für die Vorschau).
+function rezeptAnsicht(rezept) {
   const eckdaten = element("div", "", "eckdaten");
-  eckdaten.append(angabe("p", rezept.zeit), angabe("p", rezept.portionen));
+  eckdaten.append(...[rezept.zeit, rezept.portionen].filter((e) => e.text).map((e) => angabe("p", e)));
 
   const zutaten = element("ul");
   zutaten.append(...rezept.zutaten.map((z) => angabe("li", z)));
@@ -52,23 +101,188 @@ function zeigeRezept(rezept) {
   const schritte = element("ol");
   schritte.append(...rezept.schritte.map((s) => angabe("li", s)));
 
-  inhalt.replaceChildren(
+  const ansicht = element("div");
+  ansicht.append(
+    bild(rezept, "grossbild"),
     eckdaten,
     element("h2", "Zutaten"),
     zutaten,
     element("h2", "Zubereitung"),
     schritte
   );
+  return ansicht;
+}
+
+async function speichernUndOeffnen(rezept) {
+  rezept.id = Date.now().toString(36);
+  try {
+    await speichereRezept(rezept);
+  } catch {
+    alert("Speichern hat nicht geklappt. Eventuell ist der Speicher voll.");
+    return;
+  }
+  // Ersetzt die Eingabeseite, damit "Zurück" nicht wieder dorthin führt.
+  location.replace("#rezept/" + rezept.id);
+}
+
+async function zeigeListe() {
+  const rezepte = await alleRezepte();
+  rezepte.sort((a, b) => a.titel.localeCompare(b.titel, "de"));
+
+  const liste = element("ul", "", "rezeptliste");
+  for (const rezept of rezepte) {
+    const text = element("span");
+    text.append(
+      element("strong", rezept.titel),
+      element("small", [rezept.zeit.text, rezept.portionen.text].filter(Boolean).join(" · "))
+    );
+    const link = element("a");
+    link.href = "#rezept/" + rezept.id;
+    link.append(bild(rezept, "kleinbild"), text);
+    const punkt = element("li");
+    punkt.append(link);
+    liste.append(punkt);
+  }
+  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), liste];
+}
+
+async function zeigeRezept(id) {
+  const rezept = await holeRezept(id);
+  if (!rezept) return zeigeListe();
+
+  const dateiwahl = element("input");
+  dateiwahl.type = "file";
+  dateiwahl.accept = "image/*";
+  dateiwahl.hidden = true;
+  dateiwahl.addEventListener("change", async () => {
+    if (!dateiwahl.files[0]) return;
+    try {
+      rezept.bild = await verkleinere(dateiwahl.files[0]);
+      await speichereRezept(rezept);
+      anzeigen();
+    } catch {
+      alert("Dieses Bild konnte nicht übernommen werden.");
+    }
+  });
+
+  return [
+    rezept.titel,
+    rezeptAnsicht(rezept),
+    element("h2", "Bild"),
+    knopf(rezept.bild ? "Bild ändern" : "Eigenes Bild wählen", () => dateiwahl.click()),
+    dateiwahl,
+    kopierKnopf("Bild-Prompt für ChatGPT kopieren", () => bildPrompt(rezept)),
+    knopf("Rezept löschen", async () => {
+      if (!confirm(`"${rezept.titel}" wirklich löschen?`)) return;
+      await loescheRezept(rezept.id);
+      location.replace("#");
+    }, "knopf leise"),
+  ];
+}
+
+function zeigeAuswahl() {
+  return [
+    "Neues Rezept",
+    knopfLink("📷 Aus einem Foto", "#neu/foto"),
+    knopfLink("🔗 Von einer Website", "#neu/link"),
+    knopfLink("💡 Aus einer Idee", "#neu/idee"),
+    knopfLink("✏️ Selbst schreiben", "#neu/selbst"),
+  ];
+}
+
+// Die drei KI-Wege: Prompt kopieren, Antwort einfügen, Vorschau, speichern.
+function zeigeKiWeg(art) {
+  const wege = {
+    foto: { name: "Aus einem Foto", hinweis: "Hänge in ChatGPT das Foto an und füge den Prompt dazu ein." },
+    link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Füge den Prompt in ChatGPT ein." },
+    idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Füge den Prompt in ChatGPT ein." },
+  };
+  const weg = wege[art];
+  const teile = [weg.name];
+
+  let angabeFeld;
+  if (weg.frage) {
+    angabeFeld = feld(weg.frage, art === "idee" ? 3 : 1, weg.beispiel);
+    teile.push(angabeFeld.rahmen);
+  }
+
+  const antwort = feld("Antwort von ChatGPT", 6, "Hier die komplette Antwort einfügen");
+  const vorschau = element("div");
+
+  teile.push(
+    element("h2", "1. Prompt kopieren"),
+    kopierKnopf("Prompt kopieren", () => {
+      const wert = angabeFeld ? angabeFeld.eingabe.value.trim() : "";
+      if (angabeFeld && !wert) {
+        alert("Bitte zuerst das Feld oben ausfüllen.");
+        return "";
+      }
+      return PROMPTS[art](wert);
+    }),
+    element("h2", "2. In ChatGPT"),
+    element("p", weg.hinweis + " Kopiere dann die ganze Antwort."),
+    element("h2", "3. Antwort einfügen"),
+    antwort.rahmen,
+    knopf("Vorschau anzeigen", () => {
+      try {
+        const rezept = leseAntwort(antwort.eingabe.value);
+        vorschau.replaceChildren(
+          element("h2", "Vorschau: " + rezept.titel),
+          rezeptAnsicht(rezept),
+          knopf("Speichern", () => speichernUndOeffnen(rezept))
+        );
+      } catch (fehler) {
+        vorschau.replaceChildren(element("p", fehler.message, "fehler"));
+      }
+    }),
+    vorschau
+  );
+  return teile;
+}
+
+function zeigeFormular() {
+  const name = feld("Name des Gerichts");
+  const portionen = feld("Portionen", 1, "z. B. 4 Portionen");
+  const zeit = feld("Zeit", 1, "z. B. 30 Minuten");
+  const zutaten = feld("Zutaten (eine pro Zeile)", 6);
+  const schritte = feld("Zubereitung (ein Schritt pro Zeile)", 6);
+  const zeilen = (f) => alsListe(f.eingabe.value.split("\n"));
+
+  return [
+    "Selbst schreiben",
+    name.rahmen, portionen.rahmen, zeit.rahmen, zutaten.rahmen, schritte.rahmen,
+    knopf("Speichern", () => {
+      const rezept = {
+        titel: name.eingabe.value.trim(),
+        portionen: alsEintrag(portionen.eingabe.value),
+        zeit: alsEintrag(zeit.eingabe.value),
+        zutaten: zeilen(zutaten),
+        schritte: zeilen(schritte),
+      };
+      if (!rezept.titel) return alert("Bitte gib dem Rezept einen Namen.");
+      speichernUndOeffnen(rezept);
+    }),
+  ];
 }
 
 // Der Teil hinter "#" in der Adresse bestimmt, was angezeigt wird.
-function anzeigen() {
-  const id = location.hash.slice(1);
-  const rezept = BEISPIELREZEPTE.find((r) => r.id === id);
-  if (rezept) zeigeRezept(rezept);
-  else zeigeListe();
+async function anzeigen() {
+  const [seite, wert] = location.hash.slice(1).split("/");
+  let teile;
+  if (seite === "rezept") teile = await zeigeRezept(wert);
+  else if (seite === "neu" && wert === "selbst") teile = zeigeFormular();
+  else if (seite === "neu" && wert in PROMPTS) teile = zeigeKiWeg(wert);
+  else if (seite === "neu") teile = zeigeAuswahl();
+  else teile = await zeigeListe();
+
+  const [ueberschrift, ...elemente] = teile;
+  titel.textContent = ueberschrift;
+  zurueck.hidden = ueberschrift === "Mein Kochbuch";
+  inhalt.replaceChildren(...elemente);
   window.scrollTo(0, 0);
 }
 
 window.addEventListener("hashchange", anzeigen);
-anzeigen();
+anzeigen().catch(() => {
+  inhalt.textContent = "Die Rezepte konnten nicht geladen werden. Bitte die App neu öffnen.";
+});

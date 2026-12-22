@@ -33,8 +33,8 @@ a { color: var(--akzent); }
   text-decoration: none;
 }
 
-/* Ohne diese Zeile wäre der Link trotz "hidden" sichtbar. */
-#zurueck[hidden] { display: none; }
+/* Versteckte Elemente bleiben versteckt, auch wenn unten ein "display" steht. */
+[hidden] { display: none !important; }
 
 h1 { margin: 8px 0 16px; }
 h2 { margin-top: 28px; color: var(--akzent); }
@@ -73,3 +73,71 @@ li { margin-bottom: 8px; }
   color: var(--akzent);
   font-size: 12px;
 }
+
+.knopf {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--akzent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.knopf.leise {
+  margin-top: 32px;
+  background: transparent;
+  border: 1px solid var(--akzent);
+  color: var(--akzent);
+}
+
+label { display: block; margin: 12px 0; font-weight: 600; }
+
+input, textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid #8886;
+  border-radius: 10px;
+  background: var(--karte);
+  color: var(--text);
+  /* mindestens 16px, sonst zoomt das iPhone beim Antippen */
+  font: 17px/1.4 -apple-system, system-ui, sans-serif;
+}
+
+.rezeptliste a { display: flex; align-items: center; gap: 14px; }
+
+.kleinbild {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.grossbild {
+  width: 100%;
+  height: 200px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.platzhalter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f3d9b1, #e8a878);
+}
+
+.kleinbild.platzhalter { font-size: 34px; }
+.grossbild.platzhalter { font-size: 96px; }
+.fehler { color: var(--akzent); font-weight: 600; }
