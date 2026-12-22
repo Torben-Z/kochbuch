@@ -27,9 +27,11 @@ const SAISONEN = [
   { name: "Winter", muster: /grünkohl|rosenkohl|wirsing|rotkohl|feldsalat|pastinake|schwarzwurzel|lauch(?!zwiebel)(?<!knoblauch|schnittlauch|bärlauch)|mandarine|clementine/ },
 ];
 
-// Die Jahreszeit von heute: März bis Mai ist Frühling und so weiter.
-function jahreszeit(datum = new Date()) {
-  return SAISONEN[Math.floor(((datum.getMonth() + 10) % 12) / 3)];
+
+// Der Filter für eine Jahreszeit.
+function saison(name) {
+  const { muster } = SAISONEN.find((s) => s.name === name);
+  return { name, gruppe: "Saison", passt: (r) => muster.test(zutatenText(r)) };
 }
 
 const KATEGORIEN = {
@@ -39,11 +41,11 @@ const KATEGORIEN = {
     gruppe: "Schnellauswahl",
     passt: (r) => minuten(r.zeit?.text) > 0 && minuten(r.zeit?.text) <= 30,
   },
-  saison: {
-    name: "Saison: " + jahreszeit().name,
-    gruppe: "Schnellauswahl",
-    passt: (r) => jahreszeit().muster.test(zutatenText(r)),
-  },
+
+  fruehling: saison("Frühling"),
+  sommer: saison("Sommer"),
+  herbst: saison("Herbst"),
+  winter: saison("Winter"),
 
   fruehstueck: {
     name: "Frühstück",

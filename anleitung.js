@@ -67,9 +67,9 @@ const ERKLAERUNGEN = {
     "Hier stehen alle deine Rezepte nach dem Alphabet.",
     "Tippe auf ein Rezept, um es zu öffnen.",
     "„+ Neues Rezept“ fügt ein weiteres hinzu.",
-    "„Alle“, „Vegan“, „Vegetarisch“, „Glutenfrei“ und „Laktosefrei“ filtern deine Liste.",
+    "„Alle“, „Vegan“ und „Glutenfrei“ filtern deine Liste.",
     "Unter „Filter“ findest du weitere, zum Beispiel „Schnell“, „Frühstück“ oder „Nudeln“. Du kannst mehrere wählen, nochmal antippen wählt einen wieder ab.",
-    "„Saison“ zeigt Rezepte mit Obst oder Gemüse, das gerade Saison hat.",
+    "Bei „Saison“ wählst du eine Jahreszeit und siehst Rezepte mit passendem Obst oder Gemüse.",
     "Die Zuordnung passiert automatisch und kann sich gelegentlich irren.",
   ],
   neu: [

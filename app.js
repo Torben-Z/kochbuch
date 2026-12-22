@@ -181,7 +181,7 @@ async function zeigeListe() {
   rezepte.sort((a, b) => a.titel.localeCompare(b.titel, "de"));
 
   const filterleiste = element("div", "", "filterleiste");
-  for (const [form, name] of [["", "Alle"], ...Object.entries(FORMEN)]) {
+  for (const [form, name] of [["", "Alle"], ["vegan", FORMEN.vegan], ["glutenfrei", FORMEN.glutenfrei]]) {
     // "Alle" hebt auch die weiteren Filter auf.
     const aktiv = form === filter && (form !== "" || !gewaehlt.size);
     filterleiste.append(chip(name, aktiv, () => {
@@ -202,7 +202,13 @@ async function zeigeListe() {
     }
     gruppen[gruppe].append(chip(name, gewaehlt.has(schluessel), () => {
       // Nochmal antippen wählt den Filter wieder ab.
-      if (!gewaehlt.delete(schluessel)) gewaehlt.add(schluessel);
+      if (!gewaehlt.delete(schluessel)) {
+        // Es gilt immer nur eine Jahreszeit.
+        if (gruppe === "Saison") {
+          for (const k of gewaehlt) if (KATEGORIEN[k].gruppe === "Saison") gewaehlt.delete(k);
+        }
+        gewaehlt.add(schluessel);
+      }
       anzeigen(true);
     }));
   }
@@ -228,7 +234,7 @@ async function zeigeListe() {
   });
 
   const hinweise = element("div");
-  if (filter === "glutenfrei" || filter === "laktosefrei") hinweise.append(element("p", WARNUNG, "warnung"));
+  if (filter === "glutenfrei") hinweise.append(element("p", WARNUNG, "warnung"));
   if (!passende.length) hinweise.append(element("p", "Noch keine passenden Rezepte."));
 
   const liste = element("ul", "", "rezeptliste");
