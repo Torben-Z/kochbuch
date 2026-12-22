@@ -34,6 +34,12 @@ function saison(name) {
   return { name, gruppe: "Saison", passt: (r) => muster.test(zutatenText(r)) };
 }
 
+// Der Filter für eine Angabe wie "Sojafrei". Es zählt nur, was am Rezept angehakt ist,
+// bei Allergenen wird nichts an Wörtern geraten.
+function ohne(name, form) {
+  return { name, gruppe: "Ohne Allergene", passt: (r) => !!r.formen?.includes(form) };
+}
+
 const KATEGORIEN = {
   favorit: { name: "⭐ Favoriten", gruppe: "Schnellauswahl", passt: (r) => r.favorit === true },
   schnell: {
@@ -41,6 +47,12 @@ const KATEGORIEN = {
     gruppe: "Schnellauswahl",
     passt: (r) => minuten(r.zeit?.text) > 0 && minuten(r.zeit?.text) <= 30,
   },
+
+  sojafrei: ohne("Sojafrei", "sojafrei"),
+  nussfrei: ohne("Nussfrei", "nussfrei"),
+  sesamfrei: ohne("Sesamfrei", "sesamfrei"),
+  selleriefrei: ohne("Selleriefrei", "selleriefrei"),
+  senffrei: ohne("Senffrei", "senffrei"),
 
   fruehling: saison("Frühling"),
   sommer: saison("Sommer"),

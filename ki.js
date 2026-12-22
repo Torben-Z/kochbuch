@@ -6,10 +6,19 @@ const FORMEN = {
   vegetarisch: "Vegetarisch",
   glutenfrei: "Glutenfrei",
   laktosefrei: "Laktosefrei",
+  sojafrei: "Sojafrei",
+  nussfrei: "Nussfrei",
+  sesamfrei: "Sesamfrei",
+  selleriefrei: "Selleriefrei",
+  senffrei: "Senffrei",
 };
 
 
-const WARNUNG = "Achtung: Die KI kann sich bei Gluten irren. Bitte Zutaten und Verpackungen selbst prüfen.";
+// Die wählbaren Angaben. Vegan ist immer dabei und wird deshalb nicht angeboten.
+const FREI = ["glutenfrei", "sojafrei", "nussfrei", "sesamfrei", "selleriefrei", "senffrei"];
+const NUSS_HINWEIS = "Nussfrei heißt ohne Nüsse und ohne Erdnüsse.";
+
+const WARNUNG = "Achtung: Die KI kann sich bei Allergenen irren. Bitte Zutaten und Verpackungen selbst prüfen.";
 
 // Ergänzt, was sich von selbst ergibt, und entfernt Unbekanntes.
 function alsFormen(werte) {
@@ -22,7 +31,7 @@ const FORMAT = `Antworte NUR mit einem Codeblock, der genau dieses JSON enthält
 {
   "titel": "Name des Gerichts",
   "symbol": "ein passendes Essens-Emoji",
-  "ernaehrung": ["vegan", "vegetarisch", "glutenfrei", "laktosefrei"],
+  "ernaehrung": ${JSON.stringify(Object.keys(FORMEN))},
   "kategorien": ${JSON.stringify(KI_KATEGORIEN)},
   "portionen": { "text": "4 Portionen", "ki": false },
   "zeit": { "text": "30 Minuten", "ki": false },
@@ -32,7 +41,7 @@ const FORMAT = `Antworte NUR mit einem Codeblock, der genau dieses JSON enthält
 
 Regeln:
 - Schreibe auf Deutsch, mit metrischen Einheiten.
-- Nenne unter "ernaehrung" nur die Werte, die sicher auf alle Zutaten zutreffen, sonst eine leere Liste.
+- Nenne unter "ernaehrung" nur die Werte, die sicher auf alle Zutaten zutreffen, sonst eine leere Liste. ${NUSS_HINWEIS}
 - Nenne unter "kategorien" nur die Werte, die das Gericht prägen (eine Prise Stärke zählt nicht), sonst eine leere Liste. "suess" heißt Süßes, "fruehstueck" heißt Frühstück.
 - Ergänze fehlende Angaben, Mengen, Zutaten und Kochschritte sinnvoll.
 - Setze "ki": true bei allem, was du ergänzt oder geschätzt hast, sonst "ki": false.`;
@@ -53,9 +62,9 @@ ${FORMAT}`,
 Da du das Rezept entwickelst, setze "ki": true bei allem, was nicht in der Idee genannt ist.
 
 ${FORMAT}`,
-  anpassen: (rezept) =>
-    `Wandle dieses Rezept so ab, dass es glutenfrei und vegan ist. Ersetze nur, was nötig ist, und passe Mengen und Kochschritte an.
-Setze "ki": true bei allem, was du änderst oder ergänzt, und hänge "(glutenfrei)" an den Titel.
+  anpassen: (rezept, formen) =>
+    `Wandle dieses Rezept so ab, dass es vegan und ${formen.join(", ")} ist.${formen.includes("nussfrei") ? " " + NUSS_HINWEIS : ""} Ersetze nur, was nötig ist, und passe Mengen und Kochschritte an.
+Setze "ki": true bei allem, was du änderst oder ergänzt, und hänge "(${formen.join(", ")})" an den Titel.
 Wenn das nicht sinnvoll möglich ist, sage das.
 
 Rezept:
@@ -67,8 +76,9 @@ ${FORMAT}`,
 // Zusatz am Anfang des Prompts, wenn eine Ernährungsform gewählt wurde.
 function ernaehrungsWunsch(formen) {
   if (!formen.length) return "";
-  const namen = formen.map((f) => FORMEN[f].toLowerCase()).join(" und ");
-  return `Wichtig: Das Rezept muss ${namen} sein. Ersetze unpassende Zutaten, passe Mengen und Kochschritte an und setze bei allen Änderungen "ki": true. Ist das nicht sinnvoll möglich, sage das.\n\n`;
+  const namen = formen.map((f) => FORMEN[f].toLowerCase()).join(", ");
+  const nuss = formen.includes("nussfrei") ? NUSS_HINWEIS + " " : "";
+  return `Wichtig: Das Rezept muss ${namen} sein. ${nuss}Ersetze unpassende Zutaten, passe Mengen und Kochschritte an und setze bei allen Änderungen "ki": true. Ist das nicht sinnvoll möglich, sage das.\n\n`;
 }
 
 function bildPrompt(rezept) {

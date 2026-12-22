@@ -2,7 +2,7 @@
 const PROMPT_ERKLAERT =
   "Tippe auf „Prompt erstellen“. Ein Prompt ist die Anweisung an eine KI, zum Beispiel ChatGPT, Claude oder Gemini. Die App schreibt ihn für dich und kopiert ihn, du siehst dann „Kopiert“.";
 const GLUTEN_WAEHLEN =
-  "Jedes Rezept wird automatisch vegan. Soll es auch glutenfrei sein, tippe oben auf „Glutenfrei“.";
+  "Jedes Rezept wird automatisch vegan. Soll es außerdem zum Beispiel glutenfrei oder sojafrei sein, tippe das an.";
 const ABSCHLUSS = [
   "Warte, bis die KI fertig ist. Tippe dann am grauen Kasten mit der Antwort auf „Kopieren“.",
   "Geh zurück ins Kochbuch. Tippe lange in das Feld „Antwort der KI“ und wähle „Einfügen“.",
@@ -39,11 +39,11 @@ const ANLEITUNGEN = {
     "Trage Portionen und Zeit ein, wenn du sie weißt.",
     "Schreibe jede Zutat in eine eigene Zeile.",
     "Schreibe jeden Kochschritt in eine eigene Zeile.",
-    "Ist das Rezept glutenfrei, setze den Haken. Die App ändert hier nichts, achte also selbst auf vegane Zutaten.",
+    "Setze die Haken, wenn das Rezept zum Beispiel glutenfrei oder nussfrei ist. Die App ändert hier nichts, achte also selbst auf vegane Zutaten.",
     "Tippe auf „Speichern“.",
   ],
   anpassen: [
-    "Die KI macht aus deinem Rezept eine glutenfreie, vegane Version.",
+    "Wähle, was das Rezept nicht enthalten soll, zum Beispiel Soja. Die KI erstellt eine passende vegane Version.",
     PROMPT_ERKLAERT,
     "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
@@ -82,8 +82,8 @@ const ERKLAERUNGEN = {
   rezept: [
     "Hier siehst du Zeit, Portionen, Zutaten und Zubereitung.",
     "„KI ergänzt“ heißt: Diese Angabe stand nicht in der Vorlage, die KI hat sie hinzugefügt oder geändert. Prüfe sie vor dem Kochen.",
-    "„Glutenfrei“: Haken setzen oder entfernen. Danach richtet sich der Filter in „Mein Kochbuch“.",
-    "„Glutenfrei machen“: Die KI erstellt eine glutenfreie Version. Dein Original bleibt erhalten.",
+    "„Glutenfrei“, „Sojafrei“ usw.: Haken setzen oder entfernen. Danach richten sich die Filter in „Mein Kochbuch“. „Nussfrei“ heißt auch ohne Erdnüsse.",
+    "„Rezept anpassen“: Die KI erstellt zum Beispiel eine sojafreie Version. Dein Original bleibt erhalten.",
     "„Als Favorit merken“: Danach findest du das Rezept unter „Filter“ bei den Favoriten.",
     "„Eigenes Bild wählen“: ein Foto von deinem Gericht hinterlegen.",
     "„Bild-Prompt kopieren“: in ChatGPT oder Gemini einfügen (Claude erzeugt keine Fotos), das Bild erzeugen lassen, speichern und dann als eigenes Bild wählen.",

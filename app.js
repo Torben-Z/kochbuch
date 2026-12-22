@@ -90,27 +90,56 @@ async function verkleinere(datei) {
   return flaeche.toDataURL("image/jpeg", 0.8);
 }
 
-// Kästchen "Glutenfrei". Alle Rezepte sind vegan, deshalb gibt es nur diese Wahl.
+// Kästchen für "Glutenfrei", "Sojafrei" usw. Vegan sind alle Rezepte ohnehin.
 function formenWahl(vorhanden, beiAenderung) {
-  const kasten = element("input");
-  kasten.type = "checkbox";
-  kasten.checked = vorhanden.includes("glutenfrei");
-  kasten.addEventListener("change", () => beiAenderung?.());
-  const gruppe = element("label", "", "haken");
-  gruppe.append(kasten, FORMEN.glutenfrei);
+  const gruppe = element("div", "", "formen");
+  for (const form of FREI) {
+    const kasten = element("input");
+    kasten.type = "checkbox";
+    kasten.value = form;
+    kasten.checked = vorhanden.includes(form);
+    kasten.addEventListener("change", () => beiAenderung?.());
+    const rahmen = element("label", "", "haken");
+    rahmen.append(kasten, FORMEN[form]);
+    gruppe.append(rahmen);
+  }
   // Die übrigen gespeicherten Angaben bleiben erhalten.
   const holeFormen = () =>
-    alsFormen([...vorhanden.filter((f) => f !== "glutenfrei"), ...(kasten.checked ? ["glutenfrei"] : [])]);
+    alsFormen([
+      ...vorhanden.filter((f) => !FREI.includes(f)),
+      ...[...gruppe.querySelectorAll("input:checked")].map((k) => k.value),
+    ]);
   return { gruppe, holeFormen };
 }
 
-// Kennzeichnet glutenfreie Rezepte, immer mit Warnung.
+// Zeigt, wovon ein Rezept frei ist, immer mit Warnung.
 function formenAnzeige(formen = []) {
   const anzeige = element("div", "", "formenanzeige");
-  if (formen.includes("glutenfrei")) {
-    anzeige.append(element("span", FORMEN.glutenfrei, "marke"), element("p", WARNUNG, "warnung"));
+  const frei = FREI.filter((f) => formen.includes(f));
+  if (frei.length) {
+    const marken = element("p");
+    marken.append(...frei.flatMap((f) => [element("span", FORMEN[f], "marke"), " "]));
+    anzeige.append(marken, element("p", WARNUNG, "warnung"));
   }
   return anzeige;
+}
+
+// Knöpfe zum An- und Abwählen für den Prompt. "wunsch" enthält die gewählten Angaben.
+function freiWahl() {
+  const wunsch = new Set();
+  const hinweis = element("p", WARNUNG, "warnung");
+  hinweis.hidden = true;
+  const leiste = element("div", "", "filterleiste");
+  for (const form of FREI) {
+    const taste = chip(FORMEN[form], false, () => {
+      if (!wunsch.delete(form)) wunsch.add(form);
+      taste.classList.toggle("aktiv", wunsch.has(form));
+      taste.setAttribute("aria-pressed", wunsch.has(form));
+      hinweis.hidden = !wunsch.size;
+    });
+    leiste.append(taste);
+  }
+  return { leiste, hinweis, wunsch };
 }
 
 // Das einheitliche Layout für jedes Rezept (auch für die Vorschau).
@@ -214,7 +243,7 @@ async function zeigeListe() {
   });
 
   const hinweise = element("div");
-  if (nurGlutenfrei) hinweise.append(element("p", WARNUNG, "warnung"));
+  if (nurGlutenfrei || [...gewaehlt].some((k) => FREI.includes(k))) hinweise.append(element("p", WARNUNG, "warnung"));
   if (!passende.length) hinweise.append(element("p", "Noch keine passenden Rezepte."));
 
   const liste = element("ul", "", "rezeptliste");
@@ -286,7 +315,7 @@ async function zeigeRezept(id) {
     stern,
     rezeptAnsicht(rezept),
     wahl.gruppe,
-    knopfLink("Glutenfrei machen (mit KI)", "#anpassen/" + rezept.id),
+    knopfLink("Rezept anpassen (mit KI)", "#anpassen/" + rezept.id),
     element("h2", "Bild"),
     knopf(rezept.bild ? "Bild ändern" : "Eigenes Bild wählen", () => dateiwahl.click()),
     dateiwahl,
@@ -315,7 +344,7 @@ function zeigeKiWeg(art, original) {
     foto: { name: "Aus einem Foto", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe auf das „+“ und wähle dein Rezeptfoto aus. Tippe dann lange ins Textfeld, wähle „Einfügen“ und schicke alles ab." },
     link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
     idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
-    anpassen: { name: "Glutenfrei machen", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    anpassen: { name: "Rezept anpassen", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
   };
   const weg = wege[art];
   // Der Eingabebereich wird ausgeblendet, sobald die Vorschau erscheint.
@@ -327,25 +356,12 @@ function zeigeKiWeg(art, original) {
     eingabe.append(angabeFeld.rahmen);
   }
 
-  if (original) {
-    eingabe.append(element("p", `"${original.titel}" soll glutenfrei werden.`), element("p", WARNUNG, "warnung"));
-  }
-
-  // Alle Rezepte werden vegan. Zusätzlich lässt sich "Glutenfrei" wählen.
-  let glutenfrei = false;
-  if (!original) {
-    const hinweis = element("p", WARNUNG, "warnung");
-    hinweis.hidden = true;
-    const taste = chip(FORMEN.glutenfrei, false, () => {
-      glutenfrei = !glutenfrei;
-      taste.classList.toggle("aktiv", glutenfrei);
-      taste.setAttribute("aria-pressed", glutenfrei);
-      hinweis.hidden = !glutenfrei;
-    });
-    const leiste = element("div", "", "filterleiste");
-    leiste.append(taste);
-    eingabe.append(element("p", "Das Rezept wird automatisch vegan."), leiste, hinweis);
-  }
+  // Alle Rezepte werden vegan. Zusätzlich lässt sich wählen, was nicht enthalten sein soll.
+  const { leiste, hinweis, wunsch } = freiWahl();
+  const erklaerung = original
+    ? `Was soll "${original.titel}" nicht enthalten?`
+    : "Das Rezept wird automatisch vegan. Soll es außerdem frei von etwas sein?";
+  eingabe.append(element("p", erklaerung), leiste, hinweis);
 
   const antwort = feld("Antwort der KI", 6, "Hier die komplette Antwort einfügen");
   const vorschau = element("div");
@@ -359,8 +375,15 @@ function zeigeKiWeg(art, original) {
         alert("Bitte zuerst das Feld oben ausfüllen.");
         return "";
       }
-      if (original) return PROMPTS.anpassen(original);
-      return ernaehrungsWunsch(glutenfrei ? ["vegan", "glutenfrei"] : ["vegan"]) + PROMPTS[art](wert);
+      if (original) {
+        if (!wunsch.size) {
+          alert("Bitte zuerst oben etwas auswählen.");
+          return "";
+        }
+        return PROMPTS.anpassen(original, [...wunsch]);
+      }
+
+      return ernaehrungsWunsch(["vegan", ...wunsch]) + PROMPTS[art](wert);
     }),
     element("h2", "2. In deiner KI-App"),
     element("p", weg.hinweis),
