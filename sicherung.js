@@ -41,22 +41,26 @@ async function zeigeSicherung() {
   const datei = new File([JSON.stringify({ app: "kochbuch", rezepte })], `kochbuch-sicherung-${datum}.txt`, { type: "text/plain" });
   const meldung = element("p", "", "meldung");
 
-  const sichern = knopf("Sicherung speichern", async () => {
-    // Auf dem Handy über das Teilen-Menü, am PC als Download.
-    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [datei] })) {
-      try {
-        await navigator.share({ files: [datei] });
-      } catch (fehler) {
-        if (fehler.name !== "AbortError") meldung.textContent = "Das Speichern hat nicht geklappt.";
-      }
-      return;
-    }
+  const speichern = knopf("Auf dem Gerät speichern", () => {
     const link = element("a");
     link.href = URL.createObjectURL(datei);
     link.download = datei.name;
+    document.body.append(link);
     link.click();
-    meldung.textContent = "Die Datei liegt jetzt bei deinen Downloads.";
+    link.remove();
+    meldung.textContent = `Gespeichert als „${datei.name}“. Du findest die Datei bei deinen Downloads.`;
   });
+
+  // Das Teilen-Menü gibt es nur am Handy.
+  const teilenMoeglich = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [datei] });
+  const teilen = knopf("Teilen oder senden", async () => {
+    try {
+      await navigator.share({ files: [datei] });
+    } catch (fehler) {
+      if (fehler.name !== "AbortError") meldung.textContent = "Das Teilen hat nicht geklappt.";
+    }
+  }, "knopf leise");
+  teilen.hidden = !teilenMoeglich;
 
   const wahl = element("input");
   wahl.type = "file";
@@ -77,8 +81,9 @@ async function zeigeSicherung() {
     "Datensicherung",
     element("p", "Deine Rezepte liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung, vor allem nach neuen Rezepten."),
     element("h2", "Sichern"),
-    element("p", `Speichert alle Rezepte aus deinem Kochbuch (zurzeit ${rezepte.length}) mit Bildern in einer Datei. Am iPhone wählst du im Menü „In Dateien sichern“ (am besten „iCloud Drive“), bei Android zum Beispiel „Drive“.`),
-    sichern,
+    element("p", `Speichert alle Rezepte aus deinem Kochbuch (zurzeit ${rezepte.length}) mit Bildern in einer Datei. „Auf dem Gerät speichern“ legt sie bei deinen Downloads ab. Am iPhone kannst du auch „Teilen oder senden“ und dann „In Dateien sichern“ wählen.`),
+    speichern,
+    teilen,
     element("h2", "Wiederherstellen"),
     element("p", "Wähle eine gespeicherte Sicherungsdatei. Fehlende Rezepte werden ergänzt, vorhandene bleiben unverändert."),
     knopf("Sicherung laden", () => wahl.click()),

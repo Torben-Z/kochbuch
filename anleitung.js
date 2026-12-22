@@ -93,7 +93,8 @@ const ERKLAERUNGEN = {
   ],
   sicherung: [
     "Deine Rezepte liegen nur auf diesem Gerät. Gehen die App oder das Handy verloren, sind sie ohne Sicherung weg.",
-    "„Sicherung speichern“ schreibt alle Rezepte mit Bildern in eine Datei. Bewahre sie zum Beispiel in iCloud Drive oder Google Drive auf.",
+    "„Auf dem Gerät speichern“ lädt eine Datei mit allen Rezepten und Bildern herunter.",
+    "„Teilen oder senden“ (nur am Handy) schickt die Datei zum Beispiel per Mail oder in deine Cloud. Eine Kopie außerhalb des Handys schützt auch bei Verlust.",
     "„Sicherung laden“ holt fehlende Rezepte aus der Datei zurück. Vorhandene werden nicht überschrieben.",
     "So kannst du Rezepte auch auf ein neues Handy mitnehmen.",
   ],
