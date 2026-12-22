@@ -17,6 +17,7 @@ function leseSicherung(text) {
       titel: String(r?.titel ?? ""),
       symbol: String(r?.symbol ?? ""),
       formen: alsFormen(r?.formen),
+      kategorien: alsKategorien(r?.kategorien),
       portionen: alsEintrag(r?.portionen),
       zeit: alsEintrag(r?.zeit),
       zutaten: alsListe(r?.zutaten),

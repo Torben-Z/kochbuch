@@ -164,8 +164,17 @@ async function speichernUndOeffnen(rezept) {
   location.replace("#rezept/" + rezept.id);
 }
 
-// Merkt sich den gewählten Filter, solange die App offen ist.
+// Merkt sich die gewählten Filter, solange die App offen ist.
 let filter = "";
+let kategorie = "";
+let filterOffen = false;
+
+// Ein runder Filterknopf, der zeigt, ob er ausgewählt ist.
+function chip(text, aktiv, beiKlick) {
+  const taste = knopf(text, beiKlick, aktiv ? "chip aktiv" : "chip");
+  taste.setAttribute("aria-pressed", aktiv);
+  return taste;
+}
 
 async function zeigeListe() {
   const rezepte = await alleRezepte();
@@ -173,14 +182,41 @@ async function zeigeListe() {
 
   const filterleiste = element("div", "", "filterleiste");
   for (const [form, name] of [["", "Alle"], ...Object.entries(FORMEN)]) {
-    const taste = knopf(name, () => {
+    // "Alle" hebt auch die weiteren Filter auf.
+    const aktiv = form === filter && (form !== "" || !kategorie);
+    filterleiste.append(chip(name, aktiv, () => {
       filter = form;
+      if (!form) kategorie = "";
       anzeigen();
-    }, form === filter ? "chip aktiv" : "chip");
-    taste.setAttribute("aria-pressed", form === filter);
-    filterleiste.append(taste);
+    }));
   }
-  const passende = rezepte.filter((r) => !filter || r.formen?.includes(filter));
+
+  // Die weiteren Filter liegen hinter einem Knopf, damit die Seite übersichtlich bleibt.
+  const weitere = element("div", "", "filterleiste weitere");
+  weitere.hidden = !filterOffen;
+  for (const [schluessel, { name }] of Object.entries(KATEGORIEN)) {
+    weitere.append(chip(name, schluessel === kategorie, () => {
+      // Nochmal antippen wählt den Filter wieder ab.
+      kategorie = schluessel === kategorie ? "" : schluessel;
+      anzeigen();
+    }));
+  }
+  const beschriftung = kategorie ? "Filter: " + KATEGORIEN[kategorie].name : "Filter";
+  const mehr = knopf("", () => {
+    filterOffen = !filterOffen;
+    weitere.hidden = !filterOffen;
+    zeigePfeil();
+  }, kategorie ? "chip aktiv" : "chip");
+  const zeigePfeil = () => {
+    mehr.textContent = beschriftung + (filterOffen ? " ▴" : " ▾");
+    mehr.setAttribute("aria-expanded", filterOffen);
+  };
+  zeigePfeil();
+  filterleiste.append(mehr);
+
+  const passende = rezepte.filter(
+    (r) => (!filter || r.formen?.includes(filter)) && (!kategorie || kategorienVon(r).includes(kategorie))
+  );
 
   const hinweise = element("div");
   if (filter === "glutenfrei" || filter === "laktosefrei") hinweise.append(element("p", WARNUNG, "warnung"));
@@ -200,7 +236,7 @@ async function zeigeListe() {
     punkt.append(link);
     liste.append(punkt);
   }
-  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), filterleiste, hinweise, liste];
+  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), filterleiste, weitere, hinweise, liste];
 }
 
 async function zeigeRezept(id) {

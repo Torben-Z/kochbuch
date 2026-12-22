@@ -8,7 +8,18 @@ const FORMEN = {
   laktosefrei: "Laktosefrei",
 };
 
-const WARNUNG = "Achtung: Die KI kann sich bei Gluten und Laktose irren. Bitte Zutaten und Verpackungen selbst prüfen.";
+// Die weiteren Filter. Die KI ordnet neue Rezepte selbst zu.
+// "muster" sind die Wörter, an denen die App es sonst erkennt.
+const KATEGORIEN = {
+  nudeln: { name: "Nudeln", muster: /nudel|spaghetti|penne|fusilli|tagliatelle|makkaroni|tortellini|lasagne|spätzle|gnocchi|\bpasta\b/ },
+  kartoffeln: { name: "Kartoffeln", muster: /kartoffel(?!stärke|mehl)|pommes/ },
+  reis: { name: "Reis", muster: /reis\b|risotto/ },
+  suppe: { name: "Suppe", muster: /suppe|eintopf/, nurTitel: true },
+  salat: { name: "Salat", muster: /salat/, nurTitel: true },
+  suess: { name: "Süßes", muster: /(?<!zwiebel|flamm)kuchen|torte(?!ll)|muffin|keks|plätzchen|dessert|pudding|waffel|brownie|milchreis|\beis\b/, nurTitel: true },
+};
+
+const WARNUNG ="Achtung: Die KI kann sich bei Gluten und Laktose irren. Bitte Zutaten und Verpackungen selbst prüfen.";
 
 // Ergänzt, was sich von selbst ergibt, und entfernt Unbekanntes.
 function alsFormen(werte) {
@@ -22,6 +33,7 @@ const FORMAT = `Antworte NUR mit einem Codeblock, der genau dieses JSON enthält
   "titel": "Name des Gerichts",
   "symbol": "ein passendes Essens-Emoji",
   "ernaehrung": ["vegan", "vegetarisch", "glutenfrei", "laktosefrei"],
+  "kategorien": ["nudeln", "kartoffeln", "reis", "suppe", "salat", "suess"],
   "portionen": { "text": "4 Portionen", "ki": false },
   "zeit": { "text": "30 Minuten", "ki": false },
   "zutaten": [ { "text": "250 g Mehl", "ki": false } ],
@@ -31,6 +43,7 @@ const FORMAT = `Antworte NUR mit einem Codeblock, der genau dieses JSON enthält
 Regeln:
 - Schreibe auf Deutsch, mit metrischen Einheiten.
 - Nenne unter "ernaehrung" nur die Werte, die sicher auf alle Zutaten zutreffen, sonst eine leere Liste.
+- Nenne unter "kategorien" nur die Werte, die das Gericht prägen (eine Prise Stärke zählt nicht), sonst eine leere Liste.
 - Ergänze fehlende Angaben, Mengen, Zutaten und Kochschritte sinnvoll.
 - Setze "ki": true bei allem, was du ergänzt oder geschätzt hast, sonst "ki": false.`;
 
@@ -72,6 +85,25 @@ function bildPrompt(rezept) {
   return `Erzeuge ein appetitliches, realistisches Foto von "${rezept.titel}", von schräg oben, ohne Text, im Querformat.`;
 }
 
+// Entfernt Unbekanntes. Ohne Angabe bleibt es "undefined", dann erkennt die App selbst.
+function alsKategorien(werte) {
+  if (!Array.isArray(werte)) return undefined;
+  const liste = werte.map((w) => String(w).toLowerCase());
+  return Object.keys(KATEGORIEN).filter((k) => liste.includes(k));
+}
+
+// Die Kategorien eines Rezepts. Selbst geschriebene und ältere Rezepte haben keine,
+// dann werden sie an Wörtern in Titel und Zutaten erkannt.
+function kategorienVon(rezept) {
+  if (rezept.kategorien) return rezept.kategorien;
+  const name = rezept.titel.toLowerCase();
+  const alles = [name, ...rezept.zutaten.map((z) => z.text.toLowerCase())].join("\n");
+  return Object.keys(KATEGORIEN).filter((k) => {
+    const { muster, nurTitel } = KATEGORIEN[k];
+    return muster.test(nurTitel ? name : alles);
+  });
+}
+
 // Macht aus einer Angabe immer die Form { text, ki }.
 function alsEintrag(wert) {
   if (typeof wert === "string") return { text: wert.trim(), ki: false };
@@ -96,6 +128,7 @@ function leseAntwort(antwort) {
     titel: String(daten.titel ?? "").trim(),
     symbol: String(daten.symbol ?? "").trim(),
     formen: alsFormen(daten.ernaehrung),
+    kategorien: alsKategorien(daten.kategorien),
     portionen: alsEintrag(daten.portionen),
     zeit: alsEintrag(daten.zeit),
     zutaten: alsListe(daten.zutaten),

@@ -16,6 +16,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 ## Fertig
 - Startseite (Willkommen); die Rezeptliste liegt unter `#kochbuch`.
 - Rezeptliste mit Filtern, Rezeptansicht mit Markierung „KI ergänzt“, Platzhalter- oder eigenes Bild.
+- Weitere Filter (Nudeln, Kartoffeln, Reis, Suppe, Salat, Süßes) hinter dem Knopf „Filter“. Die KI ordnet zu; ohne Angabe erkennt `kategorienVon` in `ki.js` sie an Wörtern.
 - Neues Rezept: Foto, Website-Link, Idee, selbst schreiben. Vorschau vor dem Speichern.
 - Rezept per KI an eine Ernährungsform anpassen (wird als neues Rezept gespeichert), löschen.
 - Gemeinsame Rezepte auswählen (`start: true` = schon beim ersten Öffnen im Kochbuch).
@@ -27,7 +28,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 ## Offen
 - Der Nutzer bzw. die Freunde testen unter Android: Die zuletzt geänderte Sicherung (Download und Laden) ist dort noch nicht bestätigt.
 - Auf einem echten iPhone noch nicht getestet (Home-Bildschirm, Einfügen, Sicherung).
-- Ideen, noch nicht beauftragt: Rezept bearbeiten, Suche, Kategorien, offline nutzen (Service Worker), „Rezept teilen“.
+- Ideen, noch nicht beauftragt: Rezept bearbeiten, Suche, offline nutzen (Service Worker), „Rezept teilen“.
 - Geänderte gemeinsame Rezepte aktualisieren bereits übernommene Kopien nicht.
 
 ## Dateien

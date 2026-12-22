@@ -68,6 +68,8 @@ const ERKLAERUNGEN = {
     "Tippe auf ein Rezept, um es zu öffnen.",
     "„+ Neues Rezept“ fügt ein weiteres hinzu.",
     "„Alle“, „Vegan“, „Vegetarisch“, „Glutenfrei“ und „Laktosefrei“ filtern deine Liste.",
+    "Unter „Filter“ findest du weitere, zum Beispiel Nudeln oder Suppe. Nochmal antippen wählt den Filter wieder ab.",
+    "Die Zuordnung passiert automatisch und kann sich gelegentlich irren.",
   ],
   neu: [
     "Hier wählst du, woher dein neues Rezept kommt.",
