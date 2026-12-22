@@ -77,7 +77,7 @@ async function zeigeSicherung() {
     "Datensicherung",
     element("p", "Deine Rezepte liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung, vor allem nach neuen Rezepten."),
     element("h2", "Sichern"),
-    element("p", `Speichert alle ${rezepte.length} Rezepte mit Bildern in einer Datei. Am iPhone wählst du im Menü „In Dateien sichern“ und am besten „iCloud Drive“.`),
+    element("p", `Speichert alle ${rezepte.length} Rezepte mit Bildern in einer Datei. Am iPhone wählst du im Menü „In Dateien sichern“ (am besten „iCloud Drive“), bei Android zum Beispiel „Drive“.`),
     sichern,
     element("h2", "Wiederherstellen"),
     element("p", "Wähle eine gespeicherte Sicherungsdatei. Fehlende Rezepte werden ergänzt, vorhandene bleiben unverändert."),

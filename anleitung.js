@@ -59,7 +59,9 @@ const ERKLAERUNGEN = {
     "„+ Neues Rezept“: ein Rezept aus einem Foto, von einer Website, aus einer Idee oder selbst geschrieben hinzufügen.",
     "„Gemeinsame Rezepte“: fertige Rezepte ansehen und in dein Kochbuch übernehmen.",
     "„Datensicherung“: deine Rezepte als Datei aufbewahren, damit sie nicht verloren gehen.",
-    "Tipp fürs iPhone: Öffne die App in Safari, tippe auf das Teilen-Symbol und wähle „Zum Home-Bildschirm“. Lege deine Rezepte dann immer über dieses Symbol an.",
+    "Als App aufs Handy (iPhone): in Safari öffnen, auf das Teilen-Symbol tippen und „Zum Home-Bildschirm“ wählen.",
+    "Als App aufs Handy (Android): in Chrome öffnen, auf das Menü (⋮) tippen und „Zum Startbildschirm hinzufügen“ wählen.",
+    "Lege deine Rezepte danach immer über das neue Symbol an.",
   ],
   kochbuch: [
     "Hier stehen alle deine Rezepte nach dem Alphabet.",
@@ -91,7 +93,7 @@ const ERKLAERUNGEN = {
   ],
   sicherung: [
     "Deine Rezepte liegen nur auf diesem Gerät. Gehen die App oder das Handy verloren, sind sie ohne Sicherung weg.",
-    "„Sicherung speichern“ schreibt alle Rezepte mit Bildern in eine Datei. Bewahre sie zum Beispiel in iCloud Drive auf.",
+    "„Sicherung speichern“ schreibt alle Rezepte mit Bildern in eine Datei. Bewahre sie zum Beispiel in iCloud Drive oder Google Drive auf.",
     "„Sicherung laden“ holt fehlende Rezepte aus der Datei zurück. Vorhandene werden nicht überschrieben.",
     "So kannst du Rezepte auch auf ein neues Handy mitnehmen.",
   ],

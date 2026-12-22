@@ -3,7 +3,7 @@
 Stand: 22.12.2026. Diese Datei ist öffentlich (Repository und Webseite): keine persönlichen Angaben oder Schlüssel eintragen.
 
 ## Ziel
-Digitales Kochbuch für das iPhone 16, einfach zu bedienen, für privaten Gebrauch und eine Freundesgruppe.
+Digitales Kochbuch für das iPhone 16 (läuft auch unter Android), einfach zu bedienen, für privaten Gebrauch und eine Freundesgruppe.
 Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer ist Anfänger.
 
 ## Entscheidungen
@@ -23,7 +23,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 - ⓘ-Erklärung auf jeder Seite.
 
 ## Offen
-- Test auf einem echten iPhone (Home-Bildschirm, Einfügen, Teilen-Menü der Sicherung).
+- Test auf einem echten iPhone und Android-Gerät (Home-Bildschirm, Einfügen, Teilen-Menü der Sicherung).
 - Ideen, noch nicht beauftragt: Rezept bearbeiten, Suche, Kategorien, offline nutzen (Service Worker), „Rezept teilen“.
 - Geänderte gemeinsame Rezepte aktualisieren bereits übernommene Kopien nicht.
 
@@ -37,7 +37,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 | `sicherung.js` | Sichern und Wiederherstellen |
 | `anleitung.js` | Texte der ⓘ-Fenster |
 | `rezepte.js` | gemeinsame Rezepte |
-| `style.css`, `symbol.png` | Aussehen, App-Symbol |
+| `style.css`, `symbol*.png`, `manifest.webmanifest` | Aussehen, App-Symbole, Angaben zur Installation |
 
 ## Veröffentlichen
 - https://torben-z.github.io/kochbuch/ (GitHub Pages, Zweig `main`).
