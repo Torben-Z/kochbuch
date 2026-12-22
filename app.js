@@ -277,6 +277,26 @@ function zeigeKiWeg(art, original) {
     eingabe.append(rahmen, element("p", WARNUNG, "warnung"));
   }
 
+  // Knöpfe für die Ernährungsform, die in den Prompt übernommen wird.
+  const wunsch = new Set();
+  if (!original) {
+    const leiste = element("div", "", "filterleiste");
+    const hinweis = element("p", WARNUNG, "warnung");
+    hinweis.hidden = true;
+    for (const [form, name] of Object.entries(FORMEN)) {
+      const taste = knopf(name, () => {
+        if (!wunsch.delete(form)) wunsch.add(form);
+        const an = wunsch.has(form);
+        taste.classList.toggle("aktiv", an);
+        taste.setAttribute("aria-pressed", an);
+        hinweis.hidden = !wunsch.has("glutenfrei") && !wunsch.has("laktosefrei");
+      }, "chip");
+      taste.setAttribute("aria-pressed", "false");
+      leiste.append(taste);
+    }
+    eingabe.append(element("h2", "Ernährungsform (optional)"), leiste, hinweis);
+  }
+
   const antwort = feld("Antwort von ChatGPT", 6, "Hier die komplette Antwort einfügen");
   const vorschau = element("div");
 
@@ -288,7 +308,8 @@ function zeigeKiWeg(art, original) {
         alert("Bitte zuerst das Feld oben ausfüllen.");
         return "";
       }
-      return original ? PROMPTS.anpassen(original, zielform.value) : PROMPTS[art](wert);
+      if (original) return PROMPTS.anpassen(original, zielform.value);
+      return ernaehrungsWunsch([...wunsch]) + PROMPTS[art](wert);
     }),
     element("h2", "2. In ChatGPT"),
     element("p", weg.hinweis + " Kopiere dann die ganze Antwort."),

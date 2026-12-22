@@ -61,6 +61,13 @@ ${JSON.stringify({ ...rezept, id: undefined, bild: undefined })}
 ${FORMAT}`,
 };
 
+// Zusatz am Anfang des Prompts, wenn eine Ernährungsform gewählt wurde.
+function ernaehrungsWunsch(formen) {
+  if (!formen.length) return "";
+  const namen = formen.map((f) => FORMEN[f].toLowerCase()).join(" und ");
+  return `Wichtig: Das Rezept muss ${namen} sein. Ersetze unpassende Zutaten, passe Mengen und Kochschritte an und setze bei allen Änderungen "ki": true. Ist das nicht sinnvoll möglich, sage das.\n\n`;
+}
+
 function bildPrompt(rezept) {
   return `Erzeuge ein appetitliches, realistisches Foto von "${rezept.titel}", von schräg oben, ohne Text, im Querformat.`;
 }
