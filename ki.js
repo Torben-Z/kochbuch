@@ -1,9 +1,27 @@
 // Die vorgefertigten Prompts und das Einlesen der KI-Antwort.
 
+// Die wählbaren Ernährungsformen.
+const FORMEN = {
+  vegan: "Vegan",
+  vegetarisch: "Vegetarisch",
+  glutenfrei: "Glutenfrei",
+  laktosefrei: "Laktosefrei",
+};
+
+const WARNUNG = "Achtung: Die KI kann sich bei Gluten und Laktose irren. Bitte Zutaten und Verpackungen selbst prüfen.";
+
+// Ergänzt, was sich von selbst ergibt, und entfernt Unbekanntes.
+function alsFormen(werte) {
+  const liste = (Array.isArray(werte) ? werte : []).map((w) => String(w).toLowerCase());
+  if (liste.includes("vegan")) liste.push("vegetarisch", "laktosefrei");
+  return Object.keys(FORMEN).filter((f) => liste.includes(f));
+}
+
 const FORMAT = `Antworte NUR mit einem Codeblock, der genau dieses JSON enthält:
 {
   "titel": "Name des Gerichts",
   "symbol": "ein passendes Essens-Emoji",
+  "ernaehrung": ["vegan", "vegetarisch", "glutenfrei", "laktosefrei"],
   "portionen": { "text": "4 Portionen", "ki": false },
   "zeit": { "text": "30 Minuten", "ki": false },
   "zutaten": [ { "text": "250 g Mehl", "ki": false } ],
@@ -12,6 +30,7 @@ const FORMAT = `Antworte NUR mit einem Codeblock, der genau dieses JSON enthält
 
 Regeln:
 - Schreibe auf Deutsch, mit metrischen Einheiten.
+- Nenne unter "ernaehrung" nur die Werte, die sicher auf alle Zutaten zutreffen, sonst eine leere Liste.
 - Ergänze fehlende Angaben, Mengen, Zutaten und Kochschritte sinnvoll.
 - Setze "ki": true bei allem, was du ergänzt oder geschätzt hast, sonst "ki": false.`;
 
@@ -29,6 +48,15 @@ ${FORMAT}`,
   idee: (idee) =>
     `Entwickle aus dieser Idee ein alltagstaugliches Rezept: ${idee}
 Da du das Rezept entwickelst, setze "ki": true bei allem, was nicht in der Idee genannt ist.
+
+${FORMAT}`,
+  anpassen: (rezept, form) =>
+    `Wandle dieses Rezept so ab, dass es ${FORMEN[form].toLowerCase()} ist. Ersetze nur, was nötig ist, und passe Mengen und Kochschritte an.
+Setze "ki": true bei allem, was du änderst oder ergänzt, und hänge "(${FORMEN[form].toLowerCase()})" an den Titel.
+Wenn das nicht sinnvoll möglich ist, sage das.
+
+Rezept:
+${JSON.stringify({ ...rezept, id: undefined, bild: undefined })}
 
 ${FORMAT}`,
 };
@@ -60,6 +88,7 @@ function leseAntwort(antwort) {
   const rezept = {
     titel: String(daten.titel ?? "").trim(),
     symbol: String(daten.symbol ?? "").trim(),
+    formen: alsFormen(daten.ernaehrung),
     portionen: alsEintrag(daten.portionen),
     zeit: alsEintrag(daten.zeit),
     zutaten: alsListe(daten.zutaten),

@@ -5,6 +5,7 @@ const BEISPIELREZEPTE = [
     id: "pfannkuchen",
     titel: "Pfannkuchen",
     symbol: "🥞",
+    formen: ["vegetarisch"],
     portionen: { text: "4 Portionen" },
     zeit: { text: "30 Minuten", ki: true },
     zutaten: [
@@ -24,6 +25,7 @@ const BEISPIELREZEPTE = [
     id: "tomatensuppe",
     titel: "Tomatensuppe",
     symbol: "🍅",
+    formen: ["vegan", "vegetarisch", "laktosefrei"],
     portionen: { text: "2 Portionen" },
     zeit: { text: "25 Minuten" },
     zutaten: [

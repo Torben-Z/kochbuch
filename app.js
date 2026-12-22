@@ -90,6 +90,35 @@ async function verkleinere(datei) {
   return flaeche.toDataURL("image/jpeg", 0.8);
 }
 
+// Kästchen zum Ankreuzen der Ernährungsformen.
+function formenWahl(gewaehlt, beiAenderung) {
+  const gruppe = element("div", "", "formen");
+  for (const [form, name] of Object.entries(FORMEN)) {
+    const kasten = element("input");
+    kasten.type = "checkbox";
+    kasten.value = form;
+    kasten.checked = gewaehlt.includes(form);
+    if (beiAenderung) kasten.addEventListener("change", beiAenderung);
+    const rahmen = element("label", "", "haken");
+    rahmen.append(kasten, name);
+    gruppe.append(rahmen);
+  }
+  const holeFormen = () => alsFormen([...gruppe.querySelectorAll("input:checked")].map((k) => k.value));
+  return { gruppe, holeFormen };
+}
+
+// Zeigt die Ernährungsformen eines Rezepts, bei Gluten und Laktose mit Warnung.
+function formenAnzeige(formen = []) {
+  const anzeige = element("div");
+  const marken = element("p");
+  marken.append(...formen.flatMap((f) => [element("span", FORMEN[f], "marke"), " "]));
+  anzeige.append(marken);
+  if (formen.includes("glutenfrei") || formen.includes("laktosefrei")) {
+    anzeige.append(element("p", WARNUNG, "warnung"));
+  }
+  return anzeige;
+}
+
 // Das einheitliche Layout für jedes Rezept (auch für die Vorschau).
 function rezeptAnsicht(rezept) {
   const eckdaten = element("div", "", "eckdaten");
@@ -105,6 +134,7 @@ function rezeptAnsicht(rezept) {
   ansicht.append(
     bild(rezept, "grossbild"),
     eckdaten,
+    formenAnzeige(rezept.formen),
     element("h2", "Zutaten"),
     zutaten,
     element("h2", "Zubereitung"),
@@ -125,12 +155,30 @@ async function speichernUndOeffnen(rezept) {
   location.replace("#rezept/" + rezept.id);
 }
 
+// Merkt sich den gewählten Filter, solange die App offen ist.
+let filter = "";
+
 async function zeigeListe() {
   const rezepte = await alleRezepte();
   rezepte.sort((a, b) => a.titel.localeCompare(b.titel, "de"));
 
+  const filterleiste = element("div", "", "filterleiste");
+  for (const [form, name] of [["", "Alle"], ...Object.entries(FORMEN)]) {
+    const taste = knopf(name, () => {
+      filter = form;
+      anzeigen();
+    }, form === filter ? "chip aktiv" : "chip");
+    taste.setAttribute("aria-pressed", form === filter);
+    filterleiste.append(taste);
+  }
+  const passende = rezepte.filter((r) => !filter || r.formen?.includes(filter));
+
+  const hinweise = element("div");
+  if (filter === "glutenfrei" || filter === "laktosefrei") hinweise.append(element("p", WARNUNG, "warnung"));
+  if (!passende.length) hinweise.append(element("p", "Noch keine passenden Rezepte."));
+
   const liste = element("ul", "", "rezeptliste");
-  for (const rezept of rezepte) {
+  for (const rezept of passende) {
     const text = element("span");
     text.append(
       element("strong", rezept.titel),
@@ -143,7 +191,7 @@ async function zeigeListe() {
     punkt.append(link);
     liste.append(punkt);
   }
-  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), liste];
+  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), filterleiste, hinweise, liste];
 }
 
 async function zeigeRezept(id) {
@@ -165,9 +213,21 @@ async function zeigeRezept(id) {
     }
   });
 
+  // Kennzeichnung nachtragen oder korrigieren.
+  const wahl = formenWahl(rezept.formen || [], async () => {
+    rezept.formen = wahl.holeFormen();
+    await speichereRezept(rezept);
+    const stelle = window.scrollY;
+    await anzeigen();
+    window.scrollTo(0, stelle);
+  });
+
   return [
     rezept.titel,
     rezeptAnsicht(rezept),
+    element("h2", "Ernährungsform"),
+    wahl.gruppe,
+    knopfLink("Ernährungsform anpassen (mit ChatGPT)", "#anpassen/" + rezept.id),
     element("h2", "Bild"),
     knopf(rezept.bild ? "Bild ändern" : "Eigenes Bild wählen", () => dateiwahl.click()),
     dateiwahl,
@@ -190,12 +250,13 @@ function zeigeAuswahl() {
   ];
 }
 
-// Die drei KI-Wege: Prompt kopieren, Antwort einfügen, Vorschau, speichern.
-function zeigeKiWeg(art) {
+// Die KI-Wege: Prompt kopieren, Antwort einfügen, Vorschau, speichern.
+function zeigeKiWeg(art, original) {
   const wege = {
     foto: { name: "Aus einem Foto", hinweis: "Hänge in ChatGPT das Foto an und füge den Prompt dazu ein." },
     link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Füge den Prompt in ChatGPT ein." },
     idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Füge den Prompt in ChatGPT ein." },
+    anpassen: { name: "Rezept anpassen", hinweis: "Füge den Prompt in ChatGPT ein." },
   };
   const weg = wege[art];
   // Der Eingabebereich wird ausgeblendet, sobald die Vorschau erscheint.
@@ -205,6 +266,15 @@ function zeigeKiWeg(art) {
   if (weg.frage) {
     angabeFeld = feld(weg.frage, art === "idee" ? 3 : 1, weg.beispiel);
     eingabe.append(angabeFeld.rahmen);
+  }
+
+  let zielform;
+  if (original) {
+    zielform = element("select");
+    for (const [form, name] of Object.entries(FORMEN)) zielform.add(new Option(name, form));
+    const rahmen = element("label", `"${original.titel}" soll werden:`);
+    rahmen.append(zielform);
+    eingabe.append(rahmen, element("p", WARNUNG, "warnung"));
   }
 
   const antwort = feld("Antwort von ChatGPT", 6, "Hier die komplette Antwort einfügen");
@@ -218,7 +288,7 @@ function zeigeKiWeg(art) {
         alert("Bitte zuerst das Feld oben ausfüllen.");
         return "";
       }
-      return PROMPTS[art](wert);
+      return original ? PROMPTS.anpassen(original, zielform.value) : PROMPTS[art](wert);
     }),
     element("h2", "2. In ChatGPT"),
     element("p", weg.hinweis + " Kopiere dann die ganze Antwort."),
@@ -255,10 +325,12 @@ function zeigeFormular() {
   const zutaten = feld("Zutaten (eine pro Zeile)", 6);
   const schritte = feld("Zubereitung (ein Schritt pro Zeile)", 6);
   const zeilen = (f) => alsListe(f.eingabe.value.split("\n"));
+  const wahl = formenWahl([]);
 
   return [
     "Selbst schreiben",
     name.rahmen, portionen.rahmen, zeit.rahmen, zutaten.rahmen, schritte.rahmen,
+    element("h2", "Ernährungsform"), wahl.gruppe,
     knopf("Speichern", () => {
       const rezept = {
         titel: name.eingabe.value.trim(),
@@ -266,6 +338,7 @@ function zeigeFormular() {
         zeit: alsEintrag(zeit.eingabe.value),
         zutaten: zeilen(zutaten),
         schritte: zeilen(schritte),
+        formen: wahl.holeFormen(),
       };
       if (!rezept.titel) return alert("Bitte gib dem Rezept einen Namen.");
       speichernUndOeffnen(rezept);
@@ -278,8 +351,12 @@ async function anzeigen() {
   const [seite, wert] = location.hash.slice(1).split("/");
   let teile;
   if (seite === "rezept") teile = await zeigeRezept(wert);
+  else if (seite === "anpassen") {
+    const original = await holeRezept(wert);
+    teile = original ? zeigeKiWeg("anpassen", original) : await zeigeListe();
+  }
   else if (seite === "neu" && wert === "selbst") teile = zeigeFormular();
-  else if (seite === "neu" && wert in PROMPTS) teile = zeigeKiWeg(wert);
+  else if (seite === "neu" && ["foto", "link", "idee"].includes(wert)) teile = zeigeKiWeg(wert);
   else if (seite === "neu") teile = zeigeAuswahl();
   else teile = await zeigeListe();
 

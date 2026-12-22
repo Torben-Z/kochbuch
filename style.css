@@ -141,3 +141,48 @@ input, textarea {
 .kleinbild.platzhalter { font-size: 34px; }
 .grossbild.platzhalter { font-size: 96px; }
 .fehler { color: var(--akzent); font-weight: 600; }
+
+.filterleiste { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+.chip {
+  padding: 8px 14px;
+  border: 1px solid var(--akzent);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--akzent);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chip.aktiv { background: var(--akzent); color: #fff; }
+
+.marke {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--karte);
+  font-size: 14px;
+}
+
+.warnung {
+  padding: 10px 12px;
+  border-left: 4px solid var(--akzent);
+  background: var(--karte);
+  font-size: 15px;
+}
+
+.formen { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.haken { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-weight: 400; }
+.haken input { width: 20px; height: 20px; margin: 0; }
+
+select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--karte);
+  color: var(--text);
+  font: 17px/1.4 -apple-system, system-ui, sans-serif;
+}
