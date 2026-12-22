@@ -191,7 +191,7 @@ async function zeigeListe() {
     punkt.append(link);
     liste.append(punkt);
   }
-  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"), filterleiste, hinweise, liste];
+  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"), filterleiste, hinweise, liste, knopfLink("💾 Datensicherung", "#sicherung")];
 }
 
 async function zeigeRezept(id) {
@@ -429,6 +429,7 @@ async function anzeigen() {
     const rezept = BEISPIELREZEPTE.find((r) => r.id === wert);
     teile = rezept ? await zeigeGemeinsames(rezept) : await zeigeGemeinsame();
   }
+  else if (seite === "sicherung") teile = await zeigeSicherung();
   else if (seite === "anpassen") {
     const original = await holeRezept(wert);
     teile = original ? zeigeKiWeg("anpassen", original) : await zeigeListe();
