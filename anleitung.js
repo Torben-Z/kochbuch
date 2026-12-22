@@ -1,12 +1,12 @@
 // Texte für das Info-Fenster, je Weg Schritt für Schritt.
 const PROMPT_ERKLAERT =
-  "Tippe auf „Prompt erstellen“. Ein Prompt ist die Anweisung an ChatGPT. Die App schreibt ihn für dich und kopiert ihn, du siehst dann „Kopiert“.";
+  "Tippe auf „Prompt erstellen“. Ein Prompt ist die Anweisung an eine KI, zum Beispiel ChatGPT, Claude oder Gemini. Die App schreibt ihn für dich und kopiert ihn, du siehst dann „Kopiert“.";
 const ERNAEHRUNG_WAEHLEN =
   "Wähle oben die Ernährungsform. „Vegan“ ist schon ausgewählt. Soll das Rezept so bleiben, wie es ist, tippe „Vegan“ an, um es abzuwählen.";
 const ABSCHLUSS = [
-  "Warte, bis ChatGPT fertig ist. Tippe dann am grauen Kasten mit der Antwort auf „Kopieren“.",
-  "Geh zurück ins Kochbuch. Tippe lange in das Feld „Antwort von ChatGPT“ und wähle „Einfügen“.",
-  "Tippe auf „Vorschau anzeigen“ und lies das Rezept durch. „KI ergänzt“ heißt: Diese Angabe hat ChatGPT selbst hinzugefügt.",
+  "Warte, bis die KI fertig ist. Tippe dann am grauen Kasten mit der Antwort auf „Kopieren“.",
+  "Geh zurück ins Kochbuch. Tippe lange in das Feld „Antwort der KI“ und wähle „Einfügen“.",
+  "Tippe auf „Vorschau anzeigen“ und lies das Rezept durch. „KI ergänzt“ heißt: Diese Angabe hat die KI selbst hinzugefügt.",
   "Passt alles, tippe auf „Speichern“. Das Rezept steht dann in deinem Kochbuch.",
 ];
 
@@ -15,7 +15,7 @@ const ANLEITUNGEN = {
     "Fotografiere das Rezept mit der Kamera. Der Text sollte scharf und vollständig zu sehen sein.",
     ERNAEHRUNG_WAEHLEN,
     PROMPT_ERKLAERT,
-    "Öffne ChatGPT, tippe auf das „+“ und wähle dein Foto aus.",
+    "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe auf das „+“ und wähle dein Foto aus.",
     "Tippe lange ins Textfeld, wähle „Einfügen“ und schicke alles ab.",
     ...ABSCHLUSS,
   ],
@@ -24,14 +24,14 @@ const ANLEITUNGEN = {
     "Geh ins Kochbuch, tippe lange in das Feld „Link zum Rezept“ und wähle „Einfügen“.",
     ERNAEHRUNG_WAEHLEN,
     PROMPT_ERKLAERT,
-    "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
+    "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
   ],
   "neu/idee": [
     "Schreibe in das Feld „Deine Idee“, worauf du Lust hast, zum Beispiel „etwas Schnelles mit Kürbis“.",
     ERNAEHRUNG_WAEHLEN,
     PROMPT_ERKLAERT,
-    "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
+    "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
   ],
   "neu/selbst": [
@@ -45,7 +45,7 @@ const ANLEITUNGEN = {
   anpassen: [
     "Wähle aus, wie das Rezept werden soll, zum Beispiel vegan.",
     PROMPT_ERKLAERT,
-    "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
+    "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
     "Dein ursprüngliches Rezept bleibt dabei erhalten.",
   ],
@@ -66,16 +66,16 @@ const ERKLAERUNGEN = {
     "Hier wählst du, woher dein neues Rezept kommt.",
     "Foto: für Rezepte aus Kochbüchern, Zeitschriften oder von Zetteln.",
     "Website: für ein Rezept, das du im Internet gefunden hast.",
-    "Idee: du sagst, worauf du Lust hast, und ChatGPT entwickelt ein Rezept.",
-    "Selbst schreiben: du tippst alles selbst ein, ganz ohne ChatGPT.",
+    "Idee: du sagst, worauf du Lust hast, und die KI entwickelt ein Rezept.",
+    "Selbst schreiben: du tippst alles selbst ein, ganz ohne KI.",
   ],
   rezept: [
     "Hier siehst du Zeit, Portionen, Zutaten und Zubereitung.",
-    "„KI ergänzt“ heißt: Diese Angabe stand nicht in der Vorlage, ChatGPT hat sie hinzugefügt oder geändert. Prüfe sie vor dem Kochen.",
+    "„KI ergänzt“ heißt: Diese Angabe stand nicht in der Vorlage, die KI hat sie hinzugefügt oder geändert. Prüfe sie vor dem Kochen.",
     "Ernährungsform: Haken setzen oder entfernen. Danach richtet sich der Filter auf der Startseite.",
-    "„Ernährungsform anpassen“: ChatGPT macht daraus zum Beispiel eine vegane Version. Dein Original bleibt erhalten.",
+    "„Ernährungsform anpassen“: Die KI macht daraus zum Beispiel eine vegane Version. Dein Original bleibt erhalten.",
     "„Eigenes Bild wählen“: ein Foto von deinem Gericht hinterlegen.",
-    "„Bild-Prompt kopieren“: in ChatGPT einfügen, das Bild erzeugen lassen, speichern und dann als eigenes Bild wählen.",
+    "„Bild-Prompt kopieren“: in ChatGPT oder Gemini einfügen (Claude erzeugt keine Fotos), das Bild erzeugen lassen, speichern und dann als eigenes Bild wählen.",
     "„Rezept löschen“: entfernt das Rezept von deinem Gerät. Vorher wirst du noch einmal gefragt.",
   ],
   gemeinsam: [

@@ -61,7 +61,7 @@ function kopierKnopf(beschriftung, holeText) {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      meldung.replaceChildren("✓ Kopiert. Weiter mit ChatGPT.");
+      meldung.replaceChildren("✓ Kopiert. Weiter mit deiner KI-App.");
     } catch {
       const kasten = element("textarea");
       kasten.rows = 6;
@@ -227,11 +227,11 @@ async function zeigeRezept(id) {
     rezeptAnsicht(rezept),
     element("h2", "Ernährungsform"),
     wahl.gruppe,
-    knopfLink("Ernährungsform anpassen (mit ChatGPT)", "#anpassen/" + rezept.id),
+    knopfLink("Ernährungsform anpassen (mit KI)", "#anpassen/" + rezept.id),
     element("h2", "Bild"),
     knopf(rezept.bild ? "Bild ändern" : "Eigenes Bild wählen", () => dateiwahl.click()),
     dateiwahl,
-    kopierKnopf("Bild-Prompt für ChatGPT kopieren", () => bildPrompt(rezept)),
+    kopierKnopf("Bild-Prompt kopieren", () => bildPrompt(rezept)),
     knopf("Rezept löschen", async () => {
       if (!confirm(`"${rezept.titel}" wirklich löschen?`)) return;
       await loescheRezept(rezept.id);
@@ -253,10 +253,10 @@ function zeigeAuswahl() {
 // Die KI-Wege: Prompt kopieren, Antwort einfügen, Vorschau, speichern.
 function zeigeKiWeg(art, original) {
   const wege = {
-    foto: { name: "Aus einem Foto", hinweis: "Öffne ChatGPT, tippe auf das „+“ und wähle dein Rezeptfoto aus. Tippe dann lange ins Textfeld, wähle „Einfügen“ und schicke alles ab." },
-    link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
-    idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
-    anpassen: { name: "Rezept anpassen", hinweis: "Öffne ChatGPT, tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    foto: { name: "Aus einem Foto", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe auf das „+“ und wähle dein Rezeptfoto aus. Tippe dann lange ins Textfeld, wähle „Einfügen“ und schicke alles ab." },
+    link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    anpassen: { name: "Rezept anpassen", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
   };
   const weg = wege[art];
   // Der Eingabebereich wird ausgeblendet, sobald die Vorschau erscheint.
@@ -299,12 +299,12 @@ function zeigeKiWeg(art, original) {
     eingabe.append(element("h2", "Ernährungsform"), leiste, hinweis);
   }
 
-  const antwort = feld("Antwort von ChatGPT", 6, "Hier die komplette Antwort einfügen");
+  const antwort = feld("Antwort der KI", 6, "Hier die komplette Antwort einfügen");
   const vorschau = element("div");
 
   eingabe.append(
     element("h2", "1. Prompt erstellen"),
-    element("p", "Tippe auf den Knopf. Er erstellt die Anweisung für ChatGPT (den „Prompt“) und kopiert sie automatisch."),
+    element("p", "Tippe auf den Knopf. Er erstellt die Anweisung für die KI (den „Prompt“) und kopiert sie automatisch."),
     kopierKnopf("Prompt erstellen", () => {
       const wert = angabeFeld ? angabeFeld.eingabe.value.trim() : "";
       if (angabeFeld && !wert) {
@@ -314,7 +314,7 @@ function zeigeKiWeg(art, original) {
       if (original) return PROMPTS.anpassen(original, zielform.value);
       return ernaehrungsWunsch([...wunsch]) + PROMPTS[art](wert);
     }),
-    element("h2", "2. In ChatGPT"),
+    element("h2", "2. In deiner KI-App"),
     element("p", weg.hinweis),
     element("p", "Warte auf die Antwort und tippe dann am grauen Kasten auf „Kopieren“."),
     element("h2", "3. Antwort einfügen"),

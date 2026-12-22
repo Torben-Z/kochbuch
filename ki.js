@@ -90,7 +90,7 @@ function leseAntwort(antwort) {
   try {
     daten = JSON.parse(antwort.slice(anfang, ende + 1));
   } catch {
-    throw new Error("Die Antwort konnte nicht gelesen werden. Bitte kopiere die komplette Antwort aus ChatGPT.");
+    throw new Error("Die Antwort konnte nicht gelesen werden. Bitte kopiere die komplette Antwort aus deiner KI-App.");
   }
   const rezept = {
     titel: String(daten.titel ?? "").trim(),
