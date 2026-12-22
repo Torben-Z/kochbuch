@@ -502,19 +502,24 @@ async function zeigeGemeinsames(rezept) {
 
 // Die Startseite zum Ankommen.
 function zeigeStart() {
+  // Das Kochbuch steht im Mittelpunkt: eine große Kachel mit dem Emblem.
   const logo = element("img", "", "logo");
   logo.src = "symbol.png";
   logo.alt = "";
-  const begruessung = element("div", "", "willkommen");
-  begruessung.append(logo, element("p", "Schön, dass du da bist. Was möchtest du tun?"));
+  const kochbuch = element("a", "", "kochbuchkachel");
+  kochbuch.href = "#kochbuch";
+  kochbuch.append(logo, element("span", "Mein Kochbuch"));
+
+  // Seltener gebraucht, deshalb klein nebeneinander.
+  const nebenbei = element("div", "", "nebenbei");
+  nebenbei.append(knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"), knopfLink("💾 Datensicherung", "#sicherung"));
 
   return [
     "Willkommen",
-    begruessung,
-    knopfLink("📖 Mein Kochbuch", "#kochbuch"),
+    element("p", "Schön, dass du da bist. Was möchtest du tun?", "willkommen"),
+    kochbuch,
     knopfLink("+ Neues Rezept", "#neu"),
-    knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"),
-    knopfLink("💾 Datensicherung", "#sicherung"),
+    nebenbei,
   ];
 }
 
