@@ -1,8 +1,8 @@
 // Texte für das Info-Fenster, je Weg Schritt für Schritt.
 const PROMPT_ERKLAERT =
   "Tippe auf „Prompt erstellen“. Ein Prompt ist die Anweisung an eine KI, zum Beispiel ChatGPT, Claude oder Gemini. Die App schreibt ihn für dich und kopiert ihn, du siehst dann „Kopiert“.";
-const ERNAEHRUNG_WAEHLEN =
-  "Wähle oben die Ernährungsform. „Vegan“ ist schon ausgewählt. Soll das Rezept so bleiben, wie es ist, tippe „Vegan“ an, um es abzuwählen.";
+const GLUTEN_WAEHLEN =
+  "Jedes Rezept wird automatisch vegan. Soll es auch glutenfrei sein, tippe oben auf „Glutenfrei“.";
 const ABSCHLUSS = [
   "Warte, bis die KI fertig ist. Tippe dann am grauen Kasten mit der Antwort auf „Kopieren“.",
   "Geh zurück ins Kochbuch. Tippe lange in das Feld „Antwort der KI“ und wähle „Einfügen“.",
@@ -13,7 +13,7 @@ const ABSCHLUSS = [
 const ANLEITUNGEN = {
   "neu/foto": [
     "Fotografiere das Rezept mit der Kamera. Der Text sollte scharf und vollständig zu sehen sein.",
-    ERNAEHRUNG_WAEHLEN,
+    GLUTEN_WAEHLEN,
     PROMPT_ERKLAERT,
     "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe auf das „+“ und wähle dein Foto aus.",
     "Tippe lange ins Textfeld, wähle „Einfügen“ und schicke alles ab.",
@@ -22,14 +22,14 @@ const ANLEITUNGEN = {
   "neu/link": [
     "Öffne die Webseite mit dem Rezept und kopiere ihre Adresse (den Link).",
     "Geh ins Kochbuch, tippe lange in das Feld „Link zum Rezept“ und wähle „Einfügen“.",
-    ERNAEHRUNG_WAEHLEN,
+    GLUTEN_WAEHLEN,
     PROMPT_ERKLAERT,
     "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
   ],
   "neu/idee": [
     "Schreibe in das Feld „Deine Idee“, worauf du Lust hast, zum Beispiel „etwas Schnelles mit Kürbis“.",
-    ERNAEHRUNG_WAEHLEN,
+    GLUTEN_WAEHLEN,
     PROMPT_ERKLAERT,
     "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
@@ -39,11 +39,11 @@ const ANLEITUNGEN = {
     "Trage Portionen und Zeit ein, wenn du sie weißt.",
     "Schreibe jede Zutat in eine eigene Zeile.",
     "Schreibe jeden Kochschritt in eine eigene Zeile.",
-    "Hake an, welche Ernährungsform zutrifft.",
+    "Ist das Rezept glutenfrei, setze den Haken. Die App ändert hier nichts, achte also selbst auf vegane Zutaten.",
     "Tippe auf „Speichern“.",
   ],
   anpassen: [
-    "Wähle aus, wie das Rezept werden soll, zum Beispiel vegan.",
+    "Die KI macht aus deinem Rezept eine glutenfreie, vegane Version.",
     PROMPT_ERKLAERT,
     "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab.",
     ...ABSCHLUSS,
@@ -67,7 +67,7 @@ const ERKLAERUNGEN = {
     "Hier stehen alle deine Rezepte nach dem Alphabet.",
     "Tippe auf ein Rezept, um es zu öffnen.",
     "„+ Neues Rezept“ fügt ein weiteres hinzu.",
-    "„Alle“, „Vegan“ und „Glutenfrei“ filtern deine Liste.",
+    "„Glutenfrei“ zeigt nur glutenfreie Rezepte. Nochmal antippen zeigt wieder alle.",
     "Unter „Filter“ findest du weitere, zum Beispiel „Schnell“, „Frühstück“ oder „Nudeln“. Du kannst mehrere wählen, nochmal antippen wählt einen wieder ab.",
     "Bei „Saison“ wählst du eine Jahreszeit und siehst Rezepte mit passendem Obst oder Gemüse.",
     "Die Zuordnung passiert automatisch und kann sich gelegentlich irren.",
@@ -82,8 +82,8 @@ const ERKLAERUNGEN = {
   rezept: [
     "Hier siehst du Zeit, Portionen, Zutaten und Zubereitung.",
     "„KI ergänzt“ heißt: Diese Angabe stand nicht in der Vorlage, die KI hat sie hinzugefügt oder geändert. Prüfe sie vor dem Kochen.",
-    "Ernährungsform: Haken setzen oder entfernen. Danach richtet sich der Filter auf der Startseite.",
-    "„Ernährungsform anpassen“: Die KI macht daraus zum Beispiel eine vegane Version. Dein Original bleibt erhalten.",
+    "„Glutenfrei“: Haken setzen oder entfernen. Danach richtet sich der Filter in „Mein Kochbuch“.",
+    "„Glutenfrei machen“: Die KI erstellt eine glutenfreie Version. Dein Original bleibt erhalten.",
     "„Als Favorit merken“: Danach findest du das Rezept unter „Filter“ bei den Favoriten.",
     "„Eigenes Bild wählen“: ein Foto von deinem Gericht hinterlegen.",
     "„Bild-Prompt kopieren“: in ChatGPT oder Gemini einfügen (Claude erzeugt keine Fotos), das Bild erzeugen lassen, speichern und dann als eigenes Bild wählen.",

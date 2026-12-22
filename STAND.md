@@ -10,7 +10,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 - Web-App aus reinem HTML, CSS und JavaScript, ohne Build-Schritt (Entwicklung unter Windows, Node ist nicht installiert).
 - Keine Datenbank und keine Konten (dem Nutzer zu unsicher). Rezepte liegen lokal in IndexedDB.
 - KI per Kopieren und Einfügen (ChatGPT, Claude oder Gemini), keine API.
-- Beim Erstellen ist „Vegan“ vorausgewählt. Gluten/Laktose immer mit Warnhinweis.
+- Alle Rezepte sollen vegan sein: Die Prompts verlangen das immer. Wählbar ist nur „Glutenfrei“ (mit Warnhinweis); selbst geschriebene Rezepte werden nicht verändert.
 - Gemeinsame Rezepte pflegt nur der Nutzer, in `rezepte.js`. Nur eigene oder frei weitergebbare Inhalte.
 
 ## Fertig
@@ -18,11 +18,11 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 - Rezeptliste mit Filtern, Rezeptansicht mit Markierung „KI ergänzt“, Platzhalter- oder eigenes Bild.
 - Weitere Filter hinter dem Knopf „Filter“ (Favoriten, Schnell, vier Jahreszeiten, Mahlzeit, Gericht und Zutaten), mehrere gleichzeitig. Definiert in `kategorien.js`: Die KI ordnet einen Teil zu, den Rest erkennt die App an Wörtern und Zeit.
 - Neues Rezept: Foto, Website-Link, Idee, selbst schreiben. Vorschau vor dem Speichern.
-- Rezept per KI an eine Ernährungsform anpassen (wird als neues Rezept gespeichert), löschen.
+- Rezept per KI glutenfrei machen (wird als neues Rezept gespeichert), löschen.
 - Gemeinsame Rezepte auswählen (`start: true` = schon beim ersten Öffnen im Kochbuch).
 - Datensicherung: herunterladen, am Handy auch teilen, und wieder laden (Dateiauswahl bewusst ohne `accept`, wegen Android).
 - Als App installierbar (Manifest, Symbole); Erklärtexte für iPhone und Android.
-- Ernährungsform-Haken in der Rezeptansicht tauschen nur die Anzeige aus, ohne die Seite neu aufzubauen.
+- Der „Glutenfrei“-Haken in der Rezeptansicht tauscht nur die Anzeige aus, ohne die Seite neu aufzubauen.
 - ⓘ-Erklärung auf jeder Seite.
 
 ## Offen

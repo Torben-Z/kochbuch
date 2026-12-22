@@ -90,40 +90,25 @@ async function verkleinere(datei) {
   return flaeche.toDataURL("image/jpeg", 0.8);
 }
 
-// Kästchen zum Ankreuzen der Ernährungsformen.
-function formenWahl(gewaehlt, beiAenderung) {
-  const gruppe = element("div", "", "formen");
-  for (const [form, name] of Object.entries(FORMEN)) {
-    const kasten = element("input");
-    kasten.type = "checkbox";
-    kasten.value = form;
-    kasten.checked = gewaehlt.includes(form);
-    kasten.addEventListener("change", () => {
-      // Ohne "vegetarisch" oder "laktosefrei" kann es auch nicht vegan sein.
-      if (!kasten.checked && (form === "vegetarisch" || form === "laktosefrei")) {
-        gruppe.querySelector('input[value="vegan"]').checked = false;
-      }
-      // Was sich von selbst ergibt, sofort mit anhaken.
-      const formen = holeFormen();
-      gruppe.querySelectorAll("input").forEach((k) => (k.checked = formen.includes(k.value)));
-      beiAenderung?.();
-    });
-    const rahmen = element("label", "", "haken");
-    rahmen.append(kasten, name);
-    gruppe.append(rahmen);
-  }
-  const holeFormen = () => alsFormen([...gruppe.querySelectorAll("input:checked")].map((k) => k.value));
+// Kästchen "Glutenfrei". Alle Rezepte sind vegan, deshalb gibt es nur diese Wahl.
+function formenWahl(vorhanden, beiAenderung) {
+  const kasten = element("input");
+  kasten.type = "checkbox";
+  kasten.checked = vorhanden.includes("glutenfrei");
+  kasten.addEventListener("change", () => beiAenderung?.());
+  const gruppe = element("label", "", "haken");
+  gruppe.append(kasten, FORMEN.glutenfrei);
+  // Die übrigen gespeicherten Angaben bleiben erhalten.
+  const holeFormen = () =>
+    alsFormen([...vorhanden.filter((f) => f !== "glutenfrei"), ...(kasten.checked ? ["glutenfrei"] : [])]);
   return { gruppe, holeFormen };
 }
 
-// Zeigt die Ernährungsformen eines Rezepts, bei Gluten und Laktose mit Warnung.
+// Kennzeichnet glutenfreie Rezepte, immer mit Warnung.
 function formenAnzeige(formen = []) {
   const anzeige = element("div", "", "formenanzeige");
-  const marken = element("p");
-  marken.append(...formen.flatMap((f) => [element("span", FORMEN[f], "marke"), " "]));
-  anzeige.append(marken);
-  if (formen.includes("glutenfrei") || formen.includes("laktosefrei")) {
-    anzeige.append(element("p", WARNUNG, "warnung"));
+  if (formen.includes("glutenfrei")) {
+    anzeige.append(element("span", FORMEN.glutenfrei, "marke"), element("p", WARNUNG, "warnung"));
   }
   return anzeige;
 }
@@ -165,7 +150,7 @@ async function speichernUndOeffnen(rezept) {
 }
 
 // Merkt sich die gewählten Filter, solange die App offen ist.
-let filter = "";
+let nurGlutenfrei = false;
 const gewaehlt = new Set(); // die weiteren Filter, mehrere gleichzeitig möglich
 let filterOffen = false;
 
@@ -181,15 +166,10 @@ async function zeigeListe() {
   rezepte.sort((a, b) => a.titel.localeCompare(b.titel, "de"));
 
   const filterleiste = element("div", "", "filterleiste");
-  for (const [form, name] of [["", "Alle"], ["vegan", FORMEN.vegan], ["glutenfrei", FORMEN.glutenfrei]]) {
-    // "Alle" hebt auch die weiteren Filter auf.
-    const aktiv = form === filter && (form !== "" || !gewaehlt.size);
-    filterleiste.append(chip(name, aktiv, () => {
-      filter = form;
-      if (!form) gewaehlt.clear();
-      anzeigen();
-    }));
-  }
+  filterleiste.append(chip(FORMEN.glutenfrei, nurGlutenfrei, () => {
+    nurGlutenfrei = !nurGlutenfrei;
+    anzeigen();
+  }));
 
   // Die weiteren Filter liegen hinter einem Knopf, damit die Seite übersichtlich bleibt.
   const weitere = element("div", "", "weitere");
@@ -228,13 +208,13 @@ async function zeigeListe() {
   filterleiste.append(mehr);
 
   const passende = rezepte.filter((r) => {
-    if (filter && !r.formen?.includes(filter)) return false;
+    if (nurGlutenfrei && !r.formen?.includes("glutenfrei")) return false;
     const treffer = kategorienVon(r);
     return [...gewaehlt].every((k) => treffer.includes(k));
   });
 
   const hinweise = element("div");
-  if (filter === "glutenfrei") hinweise.append(element("p", WARNUNG, "warnung"));
+  if (nurGlutenfrei) hinweise.append(element("p", WARNUNG, "warnung"));
   if (!passende.length) hinweise.append(element("p", "Noch keine passenden Rezepte."));
 
   const liste = element("ul", "", "rezeptliste");
@@ -305,9 +285,8 @@ async function zeigeRezept(id) {
     rezept.titel,
     stern,
     rezeptAnsicht(rezept),
-    element("h2", "Ernährungsform"),
     wahl.gruppe,
-    knopfLink("Ernährungsform anpassen (mit KI)", "#anpassen/" + rezept.id),
+    knopfLink("Glutenfrei machen (mit KI)", "#anpassen/" + rezept.id),
     element("h2", "Bild"),
     knopf(rezept.bild ? "Bild ändern" : "Eigenes Bild wählen", () => dateiwahl.click()),
     dateiwahl,
@@ -336,7 +315,7 @@ function zeigeKiWeg(art, original) {
     foto: { name: "Aus einem Foto", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe auf das „+“ und wähle dein Rezeptfoto aus. Tippe dann lange ins Textfeld, wähle „Einfügen“ und schicke alles ab." },
     link: { name: "Von einer Website", frage: "Link zum Rezept", beispiel: "https://…", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
     idee: { name: "Aus einer Idee", frage: "Deine Idee", beispiel: "z. B. etwas Schnelles mit Kürbis", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
-    anpassen: { name: "Rezept anpassen", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
+    anpassen: { name: "Glutenfrei machen", hinweis: "Öffne deine KI-App (zum Beispiel ChatGPT, Claude oder Gemini), tippe lange ins Textfeld, wähle „Einfügen“ und schicke die Nachricht ab." },
   };
   const weg = wege[art];
   // Der Eingabebereich wird ausgeblendet, sobald die Vorschau erscheint.
@@ -348,35 +327,24 @@ function zeigeKiWeg(art, original) {
     eingabe.append(angabeFeld.rahmen);
   }
 
-  let zielform;
   if (original) {
-    zielform = element("select");
-    // Auch hier steht Vegan als Erstes und ist damit vorausgewählt.
-    for (const [form, name] of Object.entries(FORMEN)) zielform.add(new Option(name, form));
-    const rahmen = element("label", `"${original.titel}" soll werden:`);
-    rahmen.append(zielform);
-    eingabe.append(rahmen, element("p", WARNUNG, "warnung"));
+    eingabe.append(element("p", `"${original.titel}" soll glutenfrei werden.`), element("p", WARNUNG, "warnung"));
   }
 
-  // Knöpfe für die Ernährungsform, die in den Prompt übernommen wird.
-  // Vegan ist der Standard und lässt sich durch Antippen abwählen.
-  const wunsch = new Set(["vegan"]);
+  // Alle Rezepte werden vegan. Zusätzlich lässt sich "Glutenfrei" wählen.
+  let glutenfrei = false;
   if (!original) {
-    const leiste = element("div", "", "filterleiste");
     const hinweis = element("p", WARNUNG, "warnung");
     hinweis.hidden = true;
-    for (const [form, name] of Object.entries(FORMEN)) {
-      const taste = knopf(name, () => {
-        if (!wunsch.delete(form)) wunsch.add(form);
-        const an = wunsch.has(form);
-        taste.classList.toggle("aktiv", an);
-        taste.setAttribute("aria-pressed", an);
-        hinweis.hidden = !wunsch.has("glutenfrei") && !wunsch.has("laktosefrei");
-      }, wunsch.has(form) ? "chip aktiv" : "chip");
-      taste.setAttribute("aria-pressed", wunsch.has(form));
-      leiste.append(taste);
-    }
-    eingabe.append(element("h2", "Ernährungsform"), leiste, hinweis);
+    const taste = chip(FORMEN.glutenfrei, false, () => {
+      glutenfrei = !glutenfrei;
+      taste.classList.toggle("aktiv", glutenfrei);
+      taste.setAttribute("aria-pressed", glutenfrei);
+      hinweis.hidden = !glutenfrei;
+    });
+    const leiste = element("div", "", "filterleiste");
+    leiste.append(taste);
+    eingabe.append(element("p", "Das Rezept wird automatisch vegan."), leiste, hinweis);
   }
 
   const antwort = feld("Antwort der KI", 6, "Hier die komplette Antwort einfügen");
@@ -391,8 +359,8 @@ function zeigeKiWeg(art, original) {
         alert("Bitte zuerst das Feld oben ausfüllen.");
         return "";
       }
-      if (original) return PROMPTS.anpassen(original, zielform.value);
-      return ernaehrungsWunsch([...wunsch]) + PROMPTS[art](wert);
+      if (original) return PROMPTS.anpassen(original);
+      return ernaehrungsWunsch(glutenfrei ? ["vegan", "glutenfrei"] : ["vegan"]) + PROMPTS[art](wert);
     }),
     element("h2", "2. In deiner KI-App"),
     element("p", weg.hinweis),
@@ -436,7 +404,7 @@ function zeigeFormular() {
   return [
     "Selbst schreiben",
     name.rahmen, portionen.rahmen, zeit.rahmen, zutaten.rahmen, schritte.rahmen,
-    element("h2", "Ernährungsform"), wahl.gruppe,
+    wahl.gruppe,
     knopf("Speichern", () => {
       const rezept = {
         titel: name.eingabe.value.trim(),

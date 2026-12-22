@@ -9,7 +9,7 @@ const FORMEN = {
 };
 
 
-const WARNUNG = "Achtung: Die KI kann sich bei Gluten und Laktose irren. Bitte Zutaten und Verpackungen selbst prüfen.";
+const WARNUNG = "Achtung: Die KI kann sich bei Gluten irren. Bitte Zutaten und Verpackungen selbst prüfen.";
 
 // Ergänzt, was sich von selbst ergibt, und entfernt Unbekanntes.
 function alsFormen(werte) {
@@ -53,9 +53,9 @@ ${FORMAT}`,
 Da du das Rezept entwickelst, setze "ki": true bei allem, was nicht in der Idee genannt ist.
 
 ${FORMAT}`,
-  anpassen: (rezept, form) =>
-    `Wandle dieses Rezept so ab, dass es ${FORMEN[form].toLowerCase()} ist. Ersetze nur, was nötig ist, und passe Mengen und Kochschritte an.
-Setze "ki": true bei allem, was du änderst oder ergänzt, und hänge "(${FORMEN[form].toLowerCase()})" an den Titel.
+  anpassen: (rezept) =>
+    `Wandle dieses Rezept so ab, dass es glutenfrei und vegan ist. Ersetze nur, was nötig ist, und passe Mengen und Kochschritte an.
+Setze "ki": true bei allem, was du änderst oder ergänzt, und hänge "(glutenfrei)" an den Titel.
 Wenn das nicht sinnvoll möglich ist, sage das.
 
 Rezept:
