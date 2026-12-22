@@ -55,12 +55,17 @@ const ANLEITUNGEN = {
 const ERKLAERUNGEN = {
   start: [
     "Das ist dein digitales Kochbuch. Alle Rezepte sind gleich aufgebaut und liegen nur auf deinem Gerät.",
-    "Tippe auf ein Rezept, um es zu öffnen.",
+    "„Mein Kochbuch“: alle Rezepte, die du gespeichert hast.",
     "„+ Neues Rezept“: ein Rezept aus einem Foto, von einer Website, aus einer Idee oder selbst geschrieben hinzufügen.",
     "„Gemeinsame Rezepte“: fertige Rezepte ansehen und in dein Kochbuch übernehmen.",
-    "„Alle“, „Vegan“, „Vegetarisch“, „Glutenfrei“ und „Laktosefrei“ filtern deine Liste.",
-    "„Datensicherung“ (ganz unten): deine Rezepte als Datei aufbewahren, damit sie nicht verloren gehen.",
+    "„Datensicherung“: deine Rezepte als Datei aufbewahren, damit sie nicht verloren gehen.",
     "Tipp fürs iPhone: Öffne die App in Safari, tippe auf das Teilen-Symbol und wähle „Zum Home-Bildschirm“. Lege deine Rezepte dann immer über dieses Symbol an.",
+  ],
+  kochbuch: [
+    "Hier stehen alle deine Rezepte nach dem Alphabet.",
+    "Tippe auf ein Rezept, um es zu öffnen.",
+    "„+ Neues Rezept“ fügt ein weiteres hinzu.",
+    "„Alle“, „Vegan“, „Vegetarisch“, „Glutenfrei“ und „Laktosefrei“ filtern deine Liste.",
   ],
   neu: [
     "Hier wählst du, woher dein neues Rezept kommt.",

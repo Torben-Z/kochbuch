@@ -14,6 +14,7 @@ Alle Rezepte im gleichen Layout. Keine Zusatzkosten, keine Werbung. Der Nutzer i
 - Gemeinsame Rezepte pflegt nur der Nutzer, in `rezepte.js`. Nur eigene oder frei weitergebbare Inhalte.
 
 ## Fertig
+- Startseite (Willkommen); die Rezeptliste liegt unter `#kochbuch`.
 - Rezeptliste mit Filtern, Rezeptansicht mit Markierung „KI ergänzt“, Platzhalter- oder eigenes Bild.
 - Neues Rezept: Foto, Website-Link, Idee, selbst schreiben. Vorschau vor dem Speichern.
 - Rezept per KI an eine Ernährungsform anpassen (wird als neues Rezept gespeichert), löschen.

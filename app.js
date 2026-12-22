@@ -191,7 +191,7 @@ async function zeigeListe() {
     punkt.append(link);
     liste.append(punkt);
   }
-  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"), filterleiste, hinweise, liste, knopfLink("💾 Datensicherung", "#sicherung")];
+  return ["Mein Kochbuch", knopfLink("+ Neues Rezept", "#neu"), filterleiste, hinweise, liste];
 }
 
 async function zeigeRezept(id) {
@@ -235,7 +235,7 @@ async function zeigeRezept(id) {
     knopf("Rezept löschen", async () => {
       if (!confirm(`"${rezept.titel}" wirklich löschen?`)) return;
       await loescheRezept(rezept.id);
-      location.replace("#");
+      location.replace("#kochbuch");
     }, "knopf leise"),
   ];
 }
@@ -429,6 +429,33 @@ async function zeigeGemeinsames(rezept) {
   return [rezept.titel, aktion, rezeptAnsicht(rezept)];
 }
 
+// Die Startseite zum Ankommen.
+function zeigeStart() {
+  const logo = element("img", "", "logo");
+  logo.src = "symbol.png";
+  logo.alt = "";
+  const begruessung = element("div", "", "willkommen");
+  begruessung.append(logo, element("p", "Schön, dass du da bist. Was möchtest du tun?"));
+
+  return [
+    "Willkommen",
+    begruessung,
+    knopfLink("📖 Mein Kochbuch", "#kochbuch"),
+    knopfLink("+ Neues Rezept", "#neu"),
+    knopfLink("📚 Gemeinsame Rezepte", "#gemeinsam"),
+    knopfLink("💾 Datensicherung", "#sicherung"),
+  ];
+}
+
+// Wohin der Zurück-Link auf der jeweiligen Seite führt.
+function zurueckZiel(seite, wert) {
+  if (seite === "rezept") return ["#kochbuch", "‹ Mein Kochbuch"];
+  if (seite === "anpassen") return ["#rezept/" + wert, "‹ Zum Rezept"];
+  if (seite === "neu" && wert) return ["#neu", "‹ Neues Rezept"];
+  if (seite === "gemeinsam" && wert) return ["#gemeinsam", "‹ Gemeinsame Rezepte"];
+  return ["#", "‹ Startseite"];
+}
+
 // Der Teil hinter "#" in der Adresse bestimmt, was angezeigt wird.
 async function anzeigen() {
   const [seite, wert] = location.hash.slice(1).split("/");
@@ -446,11 +473,13 @@ async function anzeigen() {
   else if (seite === "neu" && wert === "selbst") teile = zeigeFormular();
   else if (seite === "neu" && ["foto", "link", "idee"].includes(wert)) teile = zeigeKiWeg(wert);
   else if (seite === "neu") teile = zeigeAuswahl();
-  else teile = await zeigeListe();
+  else if (seite === "kochbuch") teile = await zeigeListe();
+  else teile = zeigeStart();
 
   const [ueberschrift, ...elemente] = teile;
   titel.textContent = ueberschrift;
-  zurueck.hidden = ueberschrift === "Mein Kochbuch";
+  zurueck.hidden = ueberschrift === "Willkommen";
+  [zurueck.href, zurueck.textContent] = zurueckZiel(seite, wert);
   anleitung.close();
   info.hidden = false;
   inhalt.replaceChildren(...elemente);
